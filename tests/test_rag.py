@@ -94,3 +94,14 @@ def test_faithfulness_rows_have_empty_annotation_columns(tmp_path):
     assert len(sheet) == 2 and set(sheet["source"]) == {"llm"}
     assert sheet["quotes"].tolist() == [2, 2] and sheet["quotes_found_in_notes"].tolist() == [2, 2]
     assert (sheet["faithful_yes_partly_no"] == "").all() and "Wine 2:" in sheet.loc[0, "explanation"]
+
+
+def test_both_config_prompts_fill_in():
+    from sensoryrec.config import load_config
+    rag_cfg = load_config()["rag"]
+    top = pd.DataFrame({"title": ["A"], "variety": ["Merlot"], "country": ["US"], "price": [10.0],
+                        "description": ["Soft and fruity."]})
+    for key in ("prompt", "prompt_v2"):
+        text = rag.build_prompt(rag_cfg[key], "a red", top)
+        assert '"a red"' in text and "Soft and fruity." in text and '{"intro"' in text
+    assert "must not describe the wines" in rag.build_prompt(rag_cfg["prompt_v2"], "a red", top)

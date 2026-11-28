@@ -56,8 +56,18 @@ def agreement(a, b):
 
 
 def main():
+    import argparse
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    parser = argparse.ArgumentParser(description="faithfulness rate from the labels")
+    parser.add_argument("--v2", action="store_true", help="the explanations written with rag.prompt_v2")
+    args = parser.parse_args()
     r = load_config()["rag"]
+    if args.v2:     # only the second LLM has labelled v2 so far -> results/faithfulness_summary_v2.csv
+        labels = read_labels(repo_path(r["faithfulness_v2_llm"]))
+        pd.DataFrame([rates(labels, "second_llm")]).round(1).to_csv(
+            repo_path("results/faithfulness_summary_v2.csv"), index=False)
+        log.info("%s", rates(labels, "second_llm"))
+        return
     annotators = {"student": read_labels(repo_path(r["faithfulness_filled"]))}
     llm_path = repo_path(r["faithfulness_llm"])
     if llm_path.exists():

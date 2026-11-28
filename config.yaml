@@ -196,6 +196,38 @@ rag:
     Then write one short intro sentence about the selection as a whole.
     Answer with JSON only, in this form:
     {{"intro": "...", "wines": [{{"wine": 1, "why": "..."}}, {{"wine": 2, "why": "..."}}]}}
+  # Prompt fix under test (28 Nov 2026; DECISIONS.md), after the second LLM's
+  # faithfulness labels: every "no" came from the intro describing the wines
+  # as a group, most "partly" from body/sweetness words the note does not use.
+  # Same 50 requests and wines; only the prompt changes. The app keeps `prompt`
+  # until the student chooses. make faithfulness-v2 -> faithfulness_v2_out.
+  faithfulness_v2_out: results/faithfulness_sample_v2.csv
+  faithfulness_v2_llm: data/faithfulness_v2_llm.csv
+  prompt_v2: |
+    You help a person who is new to wine. They asked: "{request}"
+    {change}
+    A search engine has already chosen these {k} wines, in this order. Do not change the order,
+    do not add or remove wines, and do not say which one is best.
+
+    {wines}
+
+    For each wine, write ONE sentence in plain, friendly English saying how it relates to the request.
+    Rules:
+    - Use only the information above. Do not add facts about the winery, the region, food or
+      prices that are not written there.
+    - Each sentence must contain a short exact quote (3 to 8 words) from that wine's tasting note,
+      in double quotes.
+    - Call a wine sweet, dry, light, full-bodied, juicy, creamy, smooth, strong, nutty or popular
+      only if its own tasting note says so. If the note does not say, write that the note does not say.
+    - Before writing that a note does not mention something, read that note again: words such as
+      "dry", "off-dry" or "sweet" do answer a question about sweetness.
+    - If the note does not cover a wish in the request, say so honestly.
+    - Explain any wine word a beginner may not know.
+    Then write one short intro sentence that only restates what the person asked for. The intro
+    must not describe the wines: no number of wines, no kind of wine (red, sparkling, dessert...),
+    no price, no "all", no "popular".
+    Answer with JSON only, in this form:
+    {{"intro": "...", "wines": [{{"wine": 1, "why": "..."}}, {{"wine": 2, "why": "..."}}]}}
 
 subcatalogue:
   # Gemini embeddings on a smaller catalogue (student's decision C, 17 Nov 2026):

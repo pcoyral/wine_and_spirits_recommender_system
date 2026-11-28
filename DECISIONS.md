@@ -704,3 +704,26 @@ recommended:
   `data/judge_validation_filled.csv` and `data/faithfulness_filled.csv`
   without opening `data/judge_validation_llm.csv`, `data/faithfulness_llm.csv`
   or the result files built from them.
+
+## 2026-11-28 — Prompt fix for the explanations, under test
+
+- **Request** (student, 28 Nov 2026, "try the prompt fix for the intro
+  sentence"), after the second LLM's faithfulness labels
+  (`results/faithfulness_summary.csv`): every *no* came from the intro
+  describing the wines as a group; most *partly* from words like juicy,
+  light or not sweet that the note does not use.
+- **Change, as a separate prompt** `rag.prompt_v2` (the original `prompt`
+  is kept, so the earlier results still regenerate and the app is
+  unchanged until the student chooses):
+  1. the intro only restates the request; it must not describe the wines
+     (no number, kind, price, "all", "popular");
+  2. sweet, dry, light, full-bodied, juicy, creamy, smooth, strong, nutty or
+     popular only when the wine's own note says so;
+  3. re-read the note before saying it does not mention something ("dry"
+     answers sweetness).
+- **Test:** the same 50 requests and the same top-5 wines, only the prompt
+  differs (`make faithfulness-v2` → `results/faithfulness_sample_v2.csv`).
+  The second LLM labels v2 with the same rule → `data/faithfulness_v2_llm.csv`,
+  `make faithfulness-summary-v2` → `results/faithfulness_summary_v2.csv`.
+- **Limitation:** the annotator knows which version it is labelling, so the
+  comparison is not blind; the student's January labels should cover both.

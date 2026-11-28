@@ -1,0 +1,51 @@
+case,faithful_yes_partly_no,claims_not_in_notes
+1,yes,
+2,yes,
+3,yes,
+4,partly,"Wine 5: its firm structure may feel less heavy (the note says firmly structured and tannic, nothing about lightness)"
+5,yes,
+6,partly,"Wine 3: says the note does not mention sweetness, but the note says dry"
+7,yes,
+8,partly,"Wine 1: matches a light peach flavour (the note says fresh, not light)"
+9,partly,"Wine 3: provides a creamy feel (not in the note)"
+10,partly,"Intro: five dessert wines (Wine 3 is an easy-drinking white blend, not described as a dessert wine) | Wine 5: a smooth experience (not in the note)"
+11,no,"Intro: all fall within your price range (Wines 2 and 4 cost $11 and $12, below 20-40) | Wine 5: it is a dry wine (not in the note)"
+12,yes,
+13,partly,"Intro: five sparkling wines (Wines 2 and 4 are not described as sparkling) | Wine 1: bone-dry (the note says dry)"
+14,yes,
+15,no,"Intro: five sparkling wine options (Wine 1 is a Cabernet Sauvignon red)"
+16,yes,
+17,yes,"Wine 1 (gloss): technically dry means no residual sugar (it means very little)"
+18,yes,
+19,no,"Intro: five dessert wines (Wine 5 is a Sauvignon Blanc the note calls technically dry)"
+20,yes,
+21,partly,"Wine 3: sourdough flavours give a nutty profile (not in the note) | Wine 4: rich yeastiness gives a nutty quality (not in the note)"
+22,yes,
+23,no,"Intro: five red wine options (Wine 5 is a pale sparkling Brut Rosé)"
+24,partly,"Wine 2: lacks a sweet profile (not in the note)"
+25,partly,"Intro: five dessert wines (Wine 4 is a Chardonnay not described as a dessert wine)"
+26,partly,"Wine 1: not sweet (not in the note) | Wine 4: not sweet or strong (not in the note)"
+27,yes,
+28,partly,"Wine 3: a warming experience (not in the note) | Wine 5: feels warming (not in the note)"
+29,partly,"Intro: five dessert-style wines (Wines 2 and 3 are table reds not described as dessert wines)"
+30,yes,
+31,yes,
+32,partly,"Wine 1: says the note does not mention if it is sweet or dry, but the note says dry"
+33,yes,
+34,partly,"Wine 4: bubbles feel more prickly than creamy (not in the note) | Wine 5: bubbles feel more aggressive (not in the note)"
+35,partly,"Wine 2: a dry wine (not in the note) | Wine 5: a dry apéritif (dry is not in the note)"
+36,partly,"Wine 3: creaminess mimics a vanilla-like sensation (not in the note)"
+37,partly,"Intro: five white wines that offer floral characteristics (Wines 2 and 4 have none, as the explanation itself says)"
+38,partly,"Wine 2: not sweet (not in the note) | Wine 4: honeyed sweetness, perfectly matches (the note mentions hints of honey, not sweetness) | Wine 5: not sweet (not in the note)"
+39,partly,"Intro: five popular white wines (popularity is not in the notes)"
+40,yes,
+41,partly,"Wine 2: plush texture gives a juicy mouthfeel (juicy not in the note) | Wine 4: juicy taste (not in the note) | Wine 5: juicy finish (the note says lively)"
+42,partly,"Wine 1: says the note does not mention sweetness, but it says dry | Wine 2: same, the note says soft, dry"
+43,partly,"Wine 5: a light-bodied option (not in the note)"
+44,yes,
+45,yes,
+46,partly,"Wine 2: not sweet (not in the note) | Wine 5: light-bodied (the note says bright, linear)"
+47,yes,
+48,yes,
+49,partly,"Intro: five sparkling wines (Wines 4 and 5 are not described as sparkling; Wine 5 is called still in its own sentence)"
+50,partly,"Intro: five popular red wines (popularity is not in the notes)"

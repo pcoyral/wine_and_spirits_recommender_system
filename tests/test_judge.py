@@ -146,6 +146,7 @@ def test_summarise_and_agreement():
     judge = pd.DataFrame({"query_id": [1, 2, 3], "model": ["m"] * 3, "judge": [4, 3, 3]})
     a = agreement(human, judge)
     assert a["n"] == 3 and a["pct_exact"] == pytest.approx(100 / 3) and a["pct_within_1"] == pytest.approx(200 / 3)
+    assert a["mean_diff"] == pytest.approx(1 / 3)          # (0 - 1 + 2) / 3: the scorer is more lenient
 
 
 def test_validation_sheet_hides_the_model():

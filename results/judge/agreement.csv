@@ -1,0 +1,2 @@
+comparison,n,pct_exact,pct_within_1,spearman,mean_diff
+second_llm_vs_judge,30,50.0,100.0,0.911,0.5

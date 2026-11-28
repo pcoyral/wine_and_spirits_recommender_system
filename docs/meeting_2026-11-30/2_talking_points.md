@@ -32,6 +32,11 @@ prefers TF-IDF, and CF only beats content on popular wines."
   agrees with people. A second LLM from another family scores 30 blind
   cases with the same rubric now, and I'll score them myself by January."
 
+- If he asks whether the judge is any good: "A second LLM from another family
+  scored 30 sets blind: same ranking (Spearman 0.91), never more than one
+  point apart, always one point more lenient. So the judge is consistent
+  and on the strict side." (`results/judge/agreement.csv`)
+
 ## 3. Collaborative filtering (5 min)
 
 - "CF can't run on Wine Enthusiast (one review per wine), so it's a separate
@@ -61,6 +66,11 @@ prefers TF-IDF, and CF only beats content on popular wines."
 - Point at the honesty: "Two of the first five are dry, and the explanation
   says so. That's Sentence-BERT not understanding 'not too dry'. The
   explanation doesn't hide the engine's mistake."
+- Faithfulness (second LLM, 50 explanations): "42% fully grounded, 50%
+  add one small unsupported claim, 8% have a wrong intro. The sentence per
+  wine never contradicts its note; the problems are the intro and words
+  like 'juicy' or 'light' the note doesn't support. That tells me what to
+  fix in the prompt." (`results/faithfulness_summary.csv`)
 - Images: "Every wine gets a drawn bottle shaped by its grape; 227 have a
   real CC0 photo from X-Wines. Shop photos aren't allowed by their terms."
 

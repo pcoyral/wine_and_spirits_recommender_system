@@ -231,14 +231,16 @@ def split_validation(sample):
 
 def agreement(human, judge):
     """How often the student and the judge agree on set relevance:
-    exact match, within one point, and Spearman correlation."""
+    exact match, within one point, Spearman correlation, and the mean
+    difference (scorer minus judge; positive = the scorer is more lenient)."""
     m = human.merge(judge, on=["query_id", "model"])
     if m.empty:
         raise ValueError("no case was scored by both")
     diff = (m["human"] - m["judge"]).abs()
     return {"n": len(m), "pct_exact": (diff == 0).mean() * 100,
             "pct_within_1": (diff <= 1).mean() * 100,
-            "spearman": float(m["human"].corr(m["judge"], method="spearman"))}
+            "spearman": float(m["human"].corr(m["judge"], method="spearman")),
+            "mean_diff": float((m["human"] - m["judge"]).mean())}
 
 
 def read_scores(path, column, key):
@@ -271,6 +273,9 @@ def main():
         scorers = {"student": read_scores(repo_path(j["validation_filled"]), "your_set_relevance_1_to_5", key)}
         if repo_path(j["validation_llm"]).exists():
             scorers["second_llm"] = read_scores(repo_path(j["validation_llm"]), "set_relevance", key)
+        scorers = {name: scores for name, scores in scorers.items() if len(scores)}   # skip an empty sheet
+        if not scorers:
+            raise SystemExit("No scores yet: fill data/judge_validation_filled.csv (or add data/judge_validation_llm.csv).")
         rows = []
         for name, scores in scorers.items():
             rows.append({"comparison": f"{name}_vs_judge",

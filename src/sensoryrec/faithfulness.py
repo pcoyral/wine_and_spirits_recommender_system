@@ -58,13 +58,16 @@ def agreement(a, b):
 def main():
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     r = load_config()["rag"]
-    student = read_labels(repo_path(r["faithfulness_filled"]))
-    rows = [rates(student, "student")]
+    annotators = {"student": read_labels(repo_path(r["faithfulness_filled"]))}
     llm_path = repo_path(r["faithfulness_llm"])
     if llm_path.exists():
-        llm = read_labels(llm_path)
-        rows.append(rates(llm, "second_llm"))
-        agree = agreement(student, llm)
+        annotators["second_llm"] = read_labels(llm_path)
+    annotators = {name: labels for name, labels in annotators.items() if len(labels)}   # skip an empty sheet
+    if not annotators:
+        raise SystemExit("No labels yet: fill data/faithfulness_filled.csv (or add data/faithfulness_llm.csv).")
+    rows = [rates(labels, name) for name, labels in annotators.items()]
+    if len(annotators) == 2:
+        agree = agreement(annotators["student"], annotators["second_llm"])
         pd.DataFrame([agree]).round(3).to_csv(repo_path("results/faithfulness_agreement.csv"), index=False)
         log.info("agreement: %s", agree)
     pd.DataFrame(rows).round(1).to_csv(repo_path("results/faithfulness_summary.csv"), index=False)

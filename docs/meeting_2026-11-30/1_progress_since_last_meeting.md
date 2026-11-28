@@ -172,6 +172,32 @@ reported as agreement between annotators, never as human validation.
 | Judge validation: 30 blind sets, relevance 1–5 | `data/judge_validation_filled.csv` | `docs/judge_validation_guide.md` | `results/judge/agreement.csv` (`make judge-agree`) |
 | Faithfulness: 50 explanations, yes / partly / no | `data/faithfulness_filled.csv` | `docs/faithfulness_guide.md` | `results/faithfulness_summary.csv` (`make faithfulness-summary`) |
 
+The second LLM is Claude (Anthropic), labelling from the prompt files only,
+blind to the judge's scores (`data/llm_annotator.md`).
+
+**Judge validation, second LLM vs judge** (`results/judge/agreement.csv`,
+30 cases): exact agreement 50.0%, within one point 100.0%, Spearman 0.911,
+mean difference +0.5 (second LLM minus judge).
+
+- The two rank the sets almost the same way and never differ by more than
+  one point. Every disagreement goes the same way: the second LLM is one
+  point more lenient. So the judge's scores look consistent and, if
+  anything, strict; the absolute level depends on the judge.
+
+**Faithfulness, second LLM** (`results/faithfulness_summary.csv`, 50
+explanations): yes 42.0%, partly 50.0%, no 8.0%.
+
+- Most *partly* cases add one small claim the note does not support: a wine
+  called "juicy", "light" or "not sweet" when the note says nothing about
+  it, or "popular" in the intro. Three say the note does not mention
+  sweetness when it says "dry".
+- The *no* cases are all the intro sentence: "five sparkling wines" when one
+  is a red, "all within your price range" when two are below it. The
+  per-wine sentences never contradict their note.
+- Possible fix to test: drop the intro or forbid it from describing the
+  wines as a group; tell the prompt not to state sweetness or body unless
+  the note does.
+
 ## 8. Still open
 
 - **Engine for the app:** Sentence-BERT, bge-small or Gemini. Gemini is

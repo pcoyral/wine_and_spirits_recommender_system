@@ -31,3 +31,12 @@ def test_agreement_on_cases_both_labelled():
     b = pd.Series({1: "yes", 2: "partly"})
     out = agreement(a, b)
     assert out["n"] == 2 and out["pct_exact"] == 50.0
+
+
+def test_sheet_checks(tmp_path):
+    from sensoryrec.faithfulness import sheet_checks
+    path = tmp_path / "sheet.csv"
+    pd.DataFrame({"source": ["llm", "fallback"], "quotes": [5, 3], "quotes_found_in_notes": [5, 2]}).to_csv(path, index=False)
+    out = sheet_checks(path)
+    assert out["fallbacks"] == 1 and out["quotes"] == 8 and out["quotes_found"] == 7
+    assert out["pct_quotes_found"] == pytest.approx(87.5)

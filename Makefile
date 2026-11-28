@@ -1,7 +1,7 @@
 PYTHON ?= python
 export PYTHONPATH := src
 
-.PHONY: faithfulness-summary data eda embed demo queries human-cards eval eval-dev refine compare-human test simulate eval-simulated xwines map-mockup app judge judge-agree xwines-cf embed-gemini gemini-subcatalogue faithfulness worked-example images photos photos-apply
+.PHONY: faithfulness-summary-v2 faithfulness-v2 faithfulness-summary data eda embed demo queries human-cards eval eval-dev refine compare-human test simulate eval-simulated xwines map-mockup app judge judge-agree xwines-cf embed-gemini gemini-subcatalogue faithfulness worked-example images photos photos-apply
 
 # Definition of done for S0: `make data` gives the cleaned parquet, the
 # test/dev IDs and all EDA figures. The two steps are recipe lines, not
@@ -22,10 +22,18 @@ embed:
 faithfulness:
 	$(PYTHON) -m sensoryrec.rag
 
+# The same 50 requests with the prompt fix under test (rag.prompt_v2) -> results/faithfulness_sample_v2.csv
+faithfulness-v2:
+	$(PYTHON) -m sensoryrec.rag --v2
+
 # Faithfulness rate from your labels (+ agreement with the second LLM, if its file exists)
 # -> results/faithfulness_summary.csv, results/faithfulness_agreement.csv
 faithfulness-summary:
 	$(PYTHON) -m sensoryrec.faithfulness
+
+# Faithfulness rate of the v2 explanations -> results/faithfulness_summary_v2.csv
+faithfulness-summary-v2:
+	$(PYTHON) -m sensoryrec.faithfulness --v2
 
 # S3: the demo's complete worked example -> results/worked_example.{md,html,csv}
 worked-example:

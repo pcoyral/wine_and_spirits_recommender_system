@@ -194,11 +194,33 @@ explanations): yes 42.0%, partly 50.0%, no 8.0%.
 - The *no* cases are all the intro sentence: "five sparkling wines" when one
   is a red, "all within your price range" when two are below it. The
   per-wine sentences never contradict their note.
-- Possible fix to test: drop the intro or forbid it from describing the
-  wines as a group; tell the prompt not to state sweetness or body unless
-  the note does.
+
+**Prompt fix, tested** (DECISIONS.md, 28 Nov). A second prompt
+(`rag.prompt_v2`): the intro only restates the request, and sweet, dry,
+light, juicy and similar words are allowed only when the wine's own note uses
+them. Same 50 requests and wines, labelled by the same second LLM
+(`results/faithfulness_v1_vs_v2.csv`):
+
+| Prompt | Yes | No | Fallbacks | Quotes found in the notes |
+|---|---|---|---|---|
+| current | 42.0% | 8.0% | 0 | 236 / 237 (99.58%) |
+| v2 | 74.0% | 2.0% | 0 | 207 / 208 (99.52%) |
+
+- Fully grounded explanations rise from 42% to 74%; the intro no longer
+  contradicts the list. The one remaining *no* says a South Australian wine
+  is not from Australia.
+- Switch rule, written down before the results: more *yes*, no more *no*, no
+  more fallbacks, and no fall in the share of quotes found. The last one
+  fails by a single quote (each version misses exactly one), so the app
+  **keeps the current prompt** for now; whether that should count is an open
+  decision (section 8).
+- Not blind: the annotator knew which version it was labelling. My own
+  January labels will cover both versions.
 
 ## 8. Still open
+
+- **Prompt for the app:** keep the current one or switch to v2 (section 7):
+  much better grounding, but the pre-set rule failed on one quote.
 
 - **Engine for the app:** Sentence-BERT, bge-small or Gemini. Gemini is
   the strongest on the sub-catalogue, but every user query becomes an API

@@ -55,9 +55,43 @@ def agreement(a, b):
             "cohen_kappa": cohen_kappa(both["a"], both["b"])}
 
 
+def sheet_checks(path):
+    """Automatic checks of one explanation sheet: fallbacks and the share of
+    quotes found word for word in the notes."""
+    sheet = pd.read_csv(path)
+    quotes, found = int(sheet["quotes"].sum()), int(sheet["quotes_found_in_notes"].sum())
+    return {"n": len(sheet), "fallbacks": int((sheet["source"] != "llm").sum()), "quotes": quotes,
+            "quotes_found": found, "pct_quotes_found": found / quotes * 100 if quotes else float("nan")}
+
+
+def compare_versions(r, v1_labels, v2_labels):
+    """One row per prompt version: the four numbers of the switch rule
+    (DECISIONS.md, 28 Nov 2026)."""
+    rows = []
+    for version, sheet, labels in (("prompt", r["faithfulness_out"], v1_labels),
+                                   ("prompt_v2", r["faithfulness_v2_out"], v2_labels)):
+        rate = rates(labels, "second_llm")
+        rows.append({"version": version, "pct_yes": rate["pct_yes"], "pct_no": rate["pct_no"],
+                     **sheet_checks(repo_path(sheet))})
+    return pd.DataFrame(rows)
+
+
 def main():
+    import argparse
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    parser = argparse.ArgumentParser(description="faithfulness rate from the labels")
+    parser.add_argument("--v2", action="store_true", help="the explanations written with rag.prompt_v2")
+    args = parser.parse_args()
     r = load_config()["rag"]
+    if args.v2:     # only the second LLM has labelled v2 so far -> results/faithfulness_summary_v2.csv
+        labels = read_labels(repo_path(r["faithfulness_v2_llm"]))
+        pd.DataFrame([rates(labels, "second_llm")]).round(1).to_csv(
+            repo_path("results/faithfulness_summary_v2.csv"), index=False)
+        log.info("%s", rates(labels, "second_llm"))
+        both = compare_versions(r, read_labels(repo_path(r["faithfulness_llm"])), labels)
+        both.round(2).to_csv(repo_path("results/faithfulness_v1_vs_v2.csv"), index=False)
+        log.info("\n%s", both.round(2).to_string(index=False))
+        return
     annotators = {"student": read_labels(repo_path(r["faithfulness_filled"]))}
     llm_path = repo_path(r["faithfulness_llm"])
     if llm_path.exists():

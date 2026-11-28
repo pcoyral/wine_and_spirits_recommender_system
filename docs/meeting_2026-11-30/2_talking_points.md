@@ -29,8 +29,8 @@ prefers TF-IDF, and CF only beats content on popular wines."
   wine the request was written from. The judge accepts any wine that fits.
   So TF-IDF's lead there is partly shared words."
 - Say the limit before he does: "A judge is only worth something if it
-  agrees with people. I'm scoring 30 blind cases by hand with the same
-  rubric, and a second LLM from another family scores them too."
+  agrees with people. A second LLM from another family scores 30 blind
+  cases with the same rubric now, and I'll score them myself by January."
 
 ## 3. Collaborative filtering (5 min)
 
@@ -76,8 +76,8 @@ prefers TF-IDF, and CF only beats content on popular wines."
 ## Questions to expect
 
 - *"Isn't Gemini judging Gemini?"* The judge is Gemini and the explanation
-  writer is Gemini; that's why both checks use a person first and a second
-  LLM from another family.
+  writer is Gemini; that's why both checks use a second LLM from another family
+  now and my own labels by January.
 - *"Why is TF-IDF best on the exact-wine test?"* The requests were written
   from the notes, so shared words help; the judge, which accepts any good
   wine, reverses it.

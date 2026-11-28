@@ -5,7 +5,7 @@ family than the judge** (the judge is Gemini, `gemini-3.1-flash-lite`).
 Set the temperature to 0 if the chat allows it. Save the answer as
 `data/judge_validation_llm.csv` and note the exact model name and date.
 See `docs/judge_validation_guide.md` for why this is a second judge and not
-the human check.
+the human check (that one follows in January, DECISIONS.md 28 Nov).
 
 ---
 

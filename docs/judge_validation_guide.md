@@ -71,8 +71,9 @@ an LLM to act as a sommelier and score them with the same rubric.
 - What it does not show: that the judge agrees with **a person**. That is
   the point of this check, and the thesis can only say "the judge was
   validated by hand" if you score the sheet yourself.
-- Decided 28 Nov 2026 (DECISIONS.md): **both**. Score the sheet yourself
-  first, then run the prompt through a non-Gemini model, save its answer as
+- Decided 28 Nov 2026 (DECISIONS.md): **both**, the second LLM now and your
+  own scores before the January meeting (without opening the LLM's answers
+  first). Run the prompt through a non-Gemini model, save its answer as
   `data/judge_validation_llm.csv` with the model name and date, and report
   both agreements (you vs the judge; the second LLM vs the judge).
 - A chat model is not pinned or cached like the pipeline's LLM calls

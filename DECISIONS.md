@@ -688,3 +688,19 @@ recommended:
 - **Caveat:** the chat answers are not pinned or cached like pipeline calls
   (CLAUDE.md rule 2); the answer files, with model name and date, are
   committed as the record.
+
+## 2026-11-28 — Order of the checks changed: LLM now, hand labels in January
+
+- **Decision** (student, 28 Nov 2026, "for now we just do the llm judging
+  ... for the next meeting back in january I'll rate myself too"): for the
+  meeting of 30 Nov only the second LLM (a non-Gemini model) labels the 30
+  judge cases and the 50 explanations. The student labels both sheets
+  before the January meeting. This changes the order of the previous entry;
+  everything else in it stands.
+- **Consequence for reporting:** until January, the only figures are
+  agreement between two LLMs (second LLM vs judge) and the second LLM's
+  faithfulness rate, reported as such, never as human validation.
+- **Keeping the hand labels blind:** the student labels from
+  `data/judge_validation_filled.csv` and `data/faithfulness_filled.csv`
+  without opening `data/judge_validation_llm.csv`, `data/faithfulness_llm.csv`
+  or the result files built from them.

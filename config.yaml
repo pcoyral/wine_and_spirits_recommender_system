@@ -161,6 +161,9 @@ rag:
   k: 5
   n_faithfulness: 50
   faithfulness_out: results/faithfulness_sample.csv
+  # the student's labelled copy, and the second annotator's (DECISIONS.md, 28 Nov 2026)
+  faithfulness_filled: data/faithfulness_filled.csv
+  faithfulness_llm: data/faithfulness_llm.csv
   llm:
     model: gemini-3.1-flash-lite     # D1: Gemini Flash-Lite, free tier
     url: "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -261,6 +264,8 @@ judge:
   out_dir: results/judge
   # the student's copy of results/judge/validation_sample.csv with the last column filled
   validation_filled: data/judge_validation_filled.csv
+  # a second LLM's scores on the same sheet (case,set_relevance,reason; DECISIONS.md, 28 Nov 2026)
+  validation_llm: data/judge_validation_llm.csv
   llm:
     model: gemini-3.1-flash-lite
     url: "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"

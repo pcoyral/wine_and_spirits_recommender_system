@@ -241,6 +241,19 @@ def agreement(human, judge):
             "spearman": float(m["human"].corr(m["judge"], method="spearman"))}
 
 
+def read_scores(path, column, key):
+    """A scored validation sheet -> (query_id, model, human) for the scored
+    cases; the model comes from the blind key. "human" is the scorer's
+    column name in agreement(), whoever scored."""
+    sheet = pd.read_csv(path)
+    sheet = sheet[pd.to_numeric(sheet[column], errors="coerce").notna()]
+    scores = sheet[["case", column]].merge(key, on="case").rename(columns={column: "human"})
+    scores["human"] = scores["human"].astype(int)
+    if not scores["human"].between(1, 5).all():
+        raise ValueError(f"{path}: scores must be 1 to 5")
+    return scores[["query_id", "model", "human"]]
+
+
 def main():
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     parser = argparse.ArgumentParser(description="LLM-as-a-judge on the simulated requests")
@@ -253,16 +266,20 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
 
     if args.agree:
-        filled = pd.read_csv(repo_path(j["validation_filled"]))
-        filled = filled[pd.to_numeric(filled["your_set_relevance_1_to_5"], errors="coerce").notna()]
         key = pd.read_csv(out / "validation_key.csv")
-        human = filled[["case", "your_set_relevance_1_to_5"]].merge(key, on="case") \
-            .rename(columns={"your_set_relevance_1_to_5": "human"})
-        human["human"] = human["human"].astype(int)
         judge = pd.read_csv(out / "sets.csv").rename(columns={"set_relevance": "judge"})
-        result = agreement(human[["query_id", "model", "human"]], judge[["query_id", "model", "judge"]])
-        pd.DataFrame([result]).round(3).to_csv(out / "agreement.csv", index=False)
-        log.info("%s", result)
+        scorers = {"student": read_scores(repo_path(j["validation_filled"]), "your_set_relevance_1_to_5", key)}
+        if repo_path(j["validation_llm"]).exists():
+            scorers["second_llm"] = read_scores(repo_path(j["validation_llm"]), "set_relevance", key)
+        rows = []
+        for name, scores in scorers.items():
+            rows.append({"comparison": f"{name}_vs_judge",
+                         **agreement(scores, judge[["query_id", "model", "judge"]])})
+        if len(scorers) == 2:
+            other = scorers["second_llm"].rename(columns={"human": "judge"})
+            rows.append({"comparison": "student_vs_second_llm", **agreement(scorers["student"], other)})
+        pd.DataFrame(rows).round(3).to_csv(out / "agreement.csv", index=False)
+        log.info("%s", rows)
         return
 
     from sensoryrec.recommenders import build_models

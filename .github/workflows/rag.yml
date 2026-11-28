@@ -57,6 +57,7 @@ jobs:
         run: |
           make worked-example
           make faithfulness
+          make faithfulness-v2
       - name: Summary page
         if: always()
         run: |
@@ -72,7 +73,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B rag-results
           git add data/llm_cache
-          git add -f results/worked_example.md results/worked_example.html results/worked_example.csv results/faithfulness_sample.csv || true
+          git add -f results/worked_example.md results/worked_example.html results/worked_example.csv results/faithfulness_sample.csv results/faithfulness_sample_v2.csv || true
           git commit -m "Explanations: answers and results (run ${{ github.run_id }})" || true
           git push --force origin rag-results
       - name: Stop here if not finished

@@ -136,8 +136,13 @@ def faithfulness_rows(requests, model, llm, template, k, filters=None):
 
 
 def main():
-    """`make faithfulness` -> results/faithfulness_sample.csv"""
+    """`make faithfulness` -> results/faithfulness_sample.csv;
+    `make faithfulness-v2` -> the same 50 requests with rag.prompt_v2."""
+    import argparse
     from sensoryrec.config import load_config, repo_path
+    parser = argparse.ArgumentParser(description="explanations for the faithfulness sample")
+    parser.add_argument("--v2", action="store_true", help="use rag.prompt_v2 (the prompt fix under test)")
+    args = parser.parse_args()
     from sensoryrec.recommenders import build_models
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     cfg = load_config()
@@ -151,8 +156,9 @@ def main():
     usable = queries[~queries["flagged"].astype(bool)]
     requests = usable.sample(n=c["n_faithfulness"], random_state=cfg["seed"]).sort_values("query_id")
     llm = from_config(cfg)
-    sheet = faithfulness_rows(requests, model, llm, c["prompt"], c["k"])
-    out = repo_path(c["faithfulness_out"])
+    template, out = (c["prompt_v2"], c["faithfulness_v2_out"]) if args.v2 else (c["prompt"], c["faithfulness_out"])
+    sheet = faithfulness_rows(requests, model, llm, template, c["k"])
+    out = repo_path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     sheet.to_csv(out, index=False)
     n_llm = int((sheet["source"] == "llm").sum())

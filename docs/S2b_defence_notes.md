@@ -145,9 +145,36 @@ has not saturated: more queries would still surface new wines.
   front of the query (`query_prefix`, from the model card) change.
 - It appears in every table, the demo and `make eval` (once the S2 queries
   exist), so the comparison is not limited to the simulated study.
-- Gemini embeddings (`gemini-embedding-001`) are the next candidate. ~120,000
-  notes is a lot for a free daily quota; whether batch requests (many notes
-  per request) make it feasible is still to be checked.
+- Gemini embeddings (`gemini-embedding-001`, 768 dimensions, through the
+  API) could not be run on all ~120,000 notes with the free quota (about
+  1,000 texts a day). Decision C (17 Nov 2026, DECISIONS.md): compare every
+  model on a **10,000-wine sub-catalogue** instead (all test and dev wines
+  plus random wines with the seed). `make gemini-subcatalogue` →
+  `results/subcatalogue/`. It took 12 daily runs on GitHub (17–28 Nov);
+  every note batch and query embedding is saved, so the run is resumable
+  and the queries are cached in `data/llm_cache/`.
+- **How to read it.** These numbers compare models *within* the
+  sub-catalogue only. A catalogue 12 times smaller makes the exact-wine test
+  easier for every model and changes the coverage denominator, so they are
+  not comparable with the full-catalogue tables. Tail share and novelty
+  still count winery reviews in the full catalogue.
+- **What it shows** (read the values in `results/subcatalogue/ablation.csv`,
+  `ablation_k10.csv`, `simulated_coverage.csv`, `simulated_coverage_k10.csv`):
+  - Gemini is ahead of Sentence-BERT in accuracy on the test queries and in
+    breadth on the simulated ones, at top 5 and top 10. The one exception:
+    on the test queries Sentence-BERT has a slightly larger share of wines
+    from wineries with at most 5 reviews (`tail_share_le5`).
+  - Among the three embedding models, Gemini has the best accuracy and the
+    largest share of wines from wineries with at most 20 reviews; on the
+    simulated queries bge-small reaches slightly more distinct wines and
+    varieties.
+  - TF-IDF still has the best accuracy on the test queries. The test queries
+    are written from the tasting notes, so shared words help TF-IDF; this is
+    the same caveat as in the S2 tables.
+- **The engine choice it opens.** Gemini is the strongest embedding model
+  here, but every user query becomes an API call (quota, network, a key),
+  while Sentence-BERT and bge-small run locally. The choice of engine for
+  the app is the student's (to record in DECISIONS.md).
 
 ## 7. Reproducibility
 
@@ -171,5 +198,10 @@ has not saturated: more queries would still surface new wines.
   ~120,000 wines.
 - *"Why not more queries?"* The free quota; and the curve shows the ranking
   of the models is already stable well before 1,000.
+- *"Why is Gemini evaluated on fewer wines?"* The free quota: ~120,000
+  notes would take months. The sub-catalogue keeps every test wine, so the
+  test is the same; only the competition is smaller, for every model alike.
+- *"Then why not use Gemini as the engine?"* It is a trade-off between
+  accuracy and running without an API; see section 6 and DECISIONS.md.
 - *"Isn't wider coverage just noise?"* Possibly; that is why coverage is
   only read together with accuracy (S2 self-retrieval).

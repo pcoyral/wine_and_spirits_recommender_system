@@ -155,3 +155,16 @@ def test_validation_sheet_hides_the_model():
     sheet, key = split_validation(sample)
     assert "model" not in sheet.columns and list(key.columns) == ["case", "query_id", "model"]
     assert key["model"].tolist() == ["semantic", "random"]
+
+
+def test_read_scores_uses_the_blind_key(tmp_path):
+    from sensoryrec.judge import read_scores
+    key = pd.DataFrame({"case": [1, 2, 3], "query_id": [10, 11, 12], "model": ["tfidf", "semantic", "random"]})
+    path = tmp_path / "llm.csv"
+    pd.DataFrame({"case": [1, 2, 3], "set_relevance": [4, "", 2], "reason": ["a", "b", "c"]}).to_csv(path, index=False)
+    out = read_scores(path, "set_relevance", key)
+    assert out.to_dict("records") == [{"query_id": 10, "model": "tfidf", "human": 4},
+                                      {"query_id": 12, "model": "random", "human": 2}]
+    pd.DataFrame({"case": [1], "set_relevance": [7]}).to_csv(path, index=False)
+    with pytest.raises(ValueError):
+        read_scores(path, "set_relevance", key)

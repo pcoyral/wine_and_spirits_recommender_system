@@ -1,7 +1,7 @@
 PYTHON ?= python
 export PYTHONPATH := src
 
-.PHONY: data eda embed demo queries human-cards eval eval-dev refine compare-human test simulate eval-simulated xwines map-mockup app judge judge-agree xwines-cf embed-gemini gemini-subcatalogue faithfulness worked-example images photos photos-apply
+.PHONY: faithfulness-summary data eda embed demo queries human-cards eval eval-dev refine compare-human test simulate eval-simulated xwines map-mockup app judge judge-agree xwines-cf embed-gemini gemini-subcatalogue faithfulness worked-example images photos photos-apply
 
 # Definition of done for S0: `make data` gives the cleaned parquet, the
 # test/dev IDs and all EDA figures. The two steps are recipe lines, not
@@ -21,6 +21,11 @@ embed:
 # S3: 50 grounded explanations for annotation (needs GEMINI_API_KEY) -> results/faithfulness_sample.csv
 faithfulness:
 	$(PYTHON) -m sensoryrec.rag
+
+# Faithfulness rate from your labels (+ agreement with the second LLM, if its file exists)
+# -> results/faithfulness_summary.csv, results/faithfulness_agreement.csv
+faithfulness-summary:
+	$(PYTHON) -m sensoryrec.faithfulness
 
 # S3: the demo's complete worked example -> results/worked_example.{md,html,csv}
 worked-example:
@@ -71,7 +76,8 @@ xwines:
 judge:
 	$(PYTHON) -m sensoryrec.judge
 
-# Agreement between your hand scores and the judge -> results/judge/agreement.csv
+# Agreement of your hand scores (and the second LLM's, if its file exists) with the judge
+# -> results/judge/agreement.csv
 judge-agree:
 	$(PYTHON) -m sensoryrec.judge --agree
 

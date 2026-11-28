@@ -3,8 +3,8 @@
 Paste everything below the line into a chat with an LLM **from a different
 family than the writer** (the explanations were written by Gemini,
 `gemini-3.1-flash-lite`). Set the temperature to 0 if the chat allows it.
-Label the sheet yourself first (`data/faithfulness_filled.csv`), then run
-this. Save the answer as `data/faithfulness_llm.csv` and note the exact model
+The hand labels follow before the January meeting (DECISIONS.md, 28 Nov);
+do not open this answer before labelling `data/faithfulness_filled.csv`. Save the answer as `data/faithfulness_llm.csv` and note the exact model
 name and date. See `docs/faithfulness_guide.md`.
 
 If the chat cuts the answer off, send cases 1-25 and 26-50 in two messages.

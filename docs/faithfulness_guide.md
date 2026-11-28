@@ -62,9 +62,10 @@ Time: about 2 minutes a case, 1 to 1.5 hours in all.
 ## The second annotator (LLM)
 
 `docs/faithfulness_llm_prompt.md` has a prompt with all 50 cases and the same
-rule. Decided 28 Nov 2026 (DECISIONS.md): label the sheet yourself first,
-then run the prompt through a model from a **different family than Gemini**
-(the writer), and report both:
+rule. Decided 28 Nov 2026 (DECISIONS.md): the prompt runs now through a
+model from a **different family than Gemini** (the writer); you label the
+sheet before the January meeting, without opening the LLM's answer first.
+Then report both:
 - the faithfulness rate from your labels (the thesis figure);
 - the agreement between you and the LLM annotator (how far an automatic
   check could replace a person).

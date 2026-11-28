@@ -150,7 +150,7 @@ has not saturated: more queries would still surface new wines.
   1,000 texts a day). Decision C (17 Nov 2026, DECISIONS.md): compare every
   model on a **10,000-wine sub-catalogue** instead (all test and dev wines
   plus random wines with the seed). `make gemini-subcatalogue` →
-  `results/subcatalogue/`. It took 12 daily runs on GitHub (19–28 Nov);
+  `results/subcatalogue/`. It took 12 daily runs on GitHub (17–28 Nov);
   every note batch and query embedding is saved, so the run is resumable
   and the queries are cached in `data/llm_cache/`.
 - **How to read it.** These numbers compare models *within* the

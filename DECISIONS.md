@@ -655,3 +655,36 @@ recommended:
   labelled as such. Worked-example persona: Lucía, 24, new to wine, fruity
   and not too dry, about $20 (budget filter $20), refinement "sweeter"; the
   request passes the vocabulary check (no expert terms).
+
+- **Faithfulness annotation rule** (student, 19 Nov 2026, "confirmed,
+  glosses don't count"). In `results/faithfulness_sample.csv`: *yes* = every
+  claim about the wine is in its note; *partly* = mostly grounded but at
+  least one claim about the wine is not in the note (written in
+  `claims_not_in_notes`); *no* = a claim contradicts the note or describes
+  the wrong wine. Beginner definitions of general wine words (e.g. what
+  acidity means) are not counted as claims about the wine, because the
+  prompt asks for them; a definition that is wrong is noted in
+  `claims_not_in_notes` but does not change the label. Reason: the label
+  measures grounding in the retrieved note, not general wine knowledge.
+  Example of *partly*: "a rosé, which is a pink wine made from red grapes"
+  (a fact about the wine's making, not in the note).
+
+## 2026-11-28 — Human and second-LLM checks of the judge and the explanations
+
+- **Decision** (student, 28 Nov 2026, "both"): the 30 judge validation cases
+  and the 50 faithfulness cases are labelled twice: first by the student,
+  then by an LLM from a different family than Gemini (the judge and the
+  explanation writer are both Gemini), using the same rubric. Guides and
+  prompts: `docs/judge_validation_guide.md`, `docs/judge_validation_llm_prompt.md`,
+  `docs/faithfulness_guide.md`, `docs/faithfulness_llm_prompt.md`.
+- **What is reported:** the student's labels are the thesis figures (judge
+  agreement with a person; faithfulness rate). The LLM labels are reported
+  separately as agreement between annotators, never as human validation.
+- **Order:** the student labels first, so the LLM answers do not influence
+  the hand labels.
+- **Reason:** an LLM checking an LLM only shows that two models agree; with a
+  model from another family it at least shows the result does not hinge on
+  one model's quirks. The hand labels are what the thesis can call validation.
+- **Caveat:** the chat answers are not pinned or cached like pipeline calls
+  (CLAUDE.md rule 2); the answer files, with model name and date, are
+  committed as the record.

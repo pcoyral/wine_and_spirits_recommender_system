@@ -733,3 +733,11 @@ recommended:
   share of *yes* rises, (2) the share of *no* does not rise, (3) there are no
   more fallbacks, and (4) the share of quotes found word for word in the
   notes does not fall. Otherwise the app keeps `prompt`.
+- **Outcome** (28 Nov 2026, `results/faithfulness_v1_vs_v2.csv`): conditions
+  1–3 hold (more *yes*, fewer *no*, no fallbacks in either). Condition 4
+  fails narrowly: each version has exactly one quote not found in its note,
+  but v2 writes fewer quotes, so its share is slightly lower. By the rule
+  fixed in advance, **the app keeps `prompt`**. Whether that one-quote
+  difference should count is the student's call; if the student overrides
+  the rule, switching means pointing `app/chat.py` and the worked example at
+  `prompt_v2` and rerunning `make worked-example`.

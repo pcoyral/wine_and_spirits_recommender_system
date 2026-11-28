@@ -1,0 +1,51 @@
+case,faithful_yes_partly_no,claims_not_in_notes
+1,yes,
+2,yes,
+3,yes,
+4,no,"Wine 3: not from Australia (it is from South Australia, Australia) | Wine 4: full-bodied (the note says robust, not full-bodied)"
+5,partly,"Wine 3: a dry rosé (the note does not say dry) | Wine 2 (gloss): dry means no residual sugar (it means very little)"
+6,partly,"Wine 2: says the note does not say if it is sweet, but it says dry"
+7,yes,
+8,partly,"Wine 2: described as light (the note says easy, fun; not light) | Wine 3: says the note does not say if it is light, but it mentions a certain heaviness"
+9,partly,"Wine 2: has a creamy feel (the note says soft and rich)"
+10,yes,
+11,yes,
+12,yes,
+13,partly,"Wine 4: a dry rosé (the note says light dry-fruit flavours, not a dry wine)"
+14,yes,
+15,yes,
+16,yes,
+17,yes,
+18,yes,
+19,yes,
+20,yes,
+21,yes,
+22,yes,
+23,yes,
+24,yes,
+25,partly,"Wine 4: creamy and sweet (the note says sweet cream flavours, not a sweet wine)"
+26,partly,"Wine 1: says the note does not say if it is strong, but it says low alcohol"
+27,yes,
+28,yes,
+29,yes,
+30,yes,
+31,partly,"Wine 1: a dry red wine (dry is not in the note)"
+32,yes,
+33,yes,
+34,partly,"Wine 5: doesn't have a top-grade mouthfeel means it lacks a creamy texture (not in the note)"
+35,yes,
+36,partly,"Wine 3: creaminess mimics vanilla (not in the note) | Wine 4: light-bodied (not in the note)"
+37,yes,
+38,yes,
+39,yes,
+40,yes,
+41,yes,
+42,yes,
+43,yes,
+44,yes,
+45,partly,"Wine 4: says the note does not say if it is sweet or dry, then quotes its subtle sweetness"
+46,yes,
+47,partly,"Wine 1: a dry Champagne (the note says dry spices, not a dry wine)"
+48,yes,
+49,yes,
+50,yes,

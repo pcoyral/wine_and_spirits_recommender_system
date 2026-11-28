@@ -4,6 +4,7 @@
 |---|---|---|---|
 | `data/judge_validation_llm.csv` | Claude (`claude-opus-5-5`, Anthropic), in the Claude Code session that built the pipeline | 28 Nov 2026 | `docs/judge_validation_llm_prompt.md` |
 | `data/faithfulness_llm.csv` | same | 28 Nov 2026 | `docs/faithfulness_llm_prompt.md` |
+| `data/faithfulness_v2_llm.csv` | same, not blind to the version (DECISIONS.md, 28 Nov) | 28 Nov 2026 | `docs/faithfulness_v2_llm_prompt.md` |
 
 - Another model family than Gemini (the judge and the explanation writer).
 - Labelled from the prompt files only: the judge's scores (`results/judge/sets.csv`)

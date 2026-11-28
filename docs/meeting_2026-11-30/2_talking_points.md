@@ -71,6 +71,11 @@ prefers TF-IDF, and CF only beats content on popular wines."
   wine never contradicts its note; the problems are the intro and words
   like 'juicy' or 'light' the note doesn't support. That tells me what to
   fix in the prompt." (`results/faithfulness_summary.csv`)
+- The fix: "I tested a second prompt where the intro only repeats the
+  request and words like 'juicy' or 'light' need the note's support. Fully
+  grounded went from 42% to 74%. I had written down the rule for switching
+  before the results, and it fails on one single quote, so the app hasn't
+  switched yet. I'd like your view." (`results/faithfulness_v1_vs_v2.csv`)
 - Images: "Every wine gets a drawn bottle shaped by its grape; 227 have a
   real CC0 photo from X-Wines. Shop photos aren't allowed by their terms."
 
@@ -81,6 +86,7 @@ prefers TF-IDF, and CF only beats content on popular wines."
    defend?" (Then record the choice in DECISIONS.md.)
 2. "Is a 30-case hand validation of the judge enough, or should I do more?"
 3. "Should the judge be rerun with Gemini embeddings included?"
+3b. "The v2 prompt: switch now despite the one-quote miss on my own rule?"
 4. "Group mode (S5) next, or start writing?"
 
 ## Questions to expect

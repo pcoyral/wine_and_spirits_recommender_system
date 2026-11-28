@@ -727,3 +727,9 @@ recommended:
   `make faithfulness-summary-v2` → `results/faithfulness_summary_v2.csv`.
 - **Limitation:** the annotator knows which version it is labelling, so the
   comparison is not blind; the student's January labels should cover both.
+- **Switch rule, fixed before the v2 results were seen** (student, 28 Nov
+  2026, "if it's better, switch the app to prompt_v2"): the app moves to
+  `prompt_v2` only if, against `results/faithfulness_summary.csv`, (1) the
+  share of *yes* rises, (2) the share of *no* does not rise, (3) there are no
+  more fallbacks, and (4) the share of quotes found word for word in the
+  notes does not fall. Otherwise the app keeps `prompt`.

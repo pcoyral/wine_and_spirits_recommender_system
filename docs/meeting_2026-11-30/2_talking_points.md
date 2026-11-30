@@ -87,6 +87,10 @@ prefers TF-IDF, and CF only beats content on popular wines."
 2. "Is a 30-case hand validation of the judge enough, or should I do more?"
 3. "Should the judge be rerun with Gemini embeddings included?"
 3b. "The v2 prompt: switch now despite the one-quote miss on my own rule?"
+4b. "New idea (section 11): four onboarding questions for new users, like a
+   streaming service does: wine knowledge, what they usually drink,
+   favourite countries, and discover vs safe. It attacks the cold start
+   directly and reuses what I have. Is it worth adding to the scope?"
 4. "Group mode (S5) next, or start writing?"
 
 ## Questions to expect

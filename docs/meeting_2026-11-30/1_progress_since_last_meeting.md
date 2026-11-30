@@ -322,3 +322,34 @@ labelled mock-up), purchase links, spirits, fine-tuning.
 
 - The menu photo increment (S6, stretch).
 - Rerun the LLM judge with Gemini embeddings included.
+
+## 11. Proposal for discussion: onboarding questions against the cold start
+
+**The idea.** Like a streaming service asking a new user what they like
+before showing anything, SensoryRec would ask four short questions the first
+time someone opens the app. Today a new user gets nothing but their typed
+request; the answers would give the engine a starting profile before any
+history exists, which is exactly the cold start this thesis is about.
+
+| Question | Example answers | How the answer would be used (no LLM in the ranking) |
+|---|---|---|
+| How much do you know about wine? | Beginner / I know what I like / Enthusiast | How the explanations are written: more definitions of wine words for beginners, fewer for enthusiasts. Does not change the ranking. |
+| What do you usually drink? | Red, white, rosé, sparkling; optionally a style or region (Bordeaux, Bourgogne, Rioja, ...) or a grape; "I don't know" always allowed | A starting taste profile: the average embedding of the tasting notes of the chosen styles, blended with the typed request. The data already has the variety, province and region of every wine. |
+| Favourite countries? | France, Spain, Italy, ... or "no preference" | A gentle boost for those countries rather than the hard filter the app has today, so good wines from elsewhere can still appear. |
+| What do you want from the app? | Discover something new / Find a safe, well-rated bottle / Both | A setting between discovery and safety: "discover" moves wines from small wineries up the list (the long-tail and novelty metrics measure exactly this); "safe" moves up wines with higher critic scores (the dataset's 80–100 points). Both are deterministic scores. |
+
+**How it fits the thesis.** It uses parts that already exist (embeddings,
+the refinement mechanism, the long-tail and novelty metrics) and keeps the
+rule that the LLM never ranks. It can be evaluated without real users first:
+give each simulated request a matching profile, then compare with and
+without the onboarding answers on the same metrics as today (judge
+relevance, coverage, long-tail share, novelty). A small test with real
+people would come later.
+
+**What to watch.** Beginners may not know Bordeaux from Bourgogne, so every
+question needs an "I don't know" answer and must stay optional. The answers
+must nudge the results, not lock them: a profile that is too strong would
+push the long tail away again.
+
+**Scope.** This is new: it is not in the plan agreed so far, so I would only
+start it with your approval, and after the decisions in section 10.

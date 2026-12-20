@@ -1,7 +1,7 @@
 PYTHON ?= python
 export PYTHONPATH := src
 
-.PHONY: tiers eval-tiers embedding-diagnosis metrics-table score-distribution faithfulness-summary-v2 faithfulness-v2 faithfulness-summary data eda embed demo queries human-cards eval eval-dev refine compare-human test simulate eval-simulated xwines map-mockup app judge judge-agree xwines-cf embed-gemini gemini-subcatalogue faithfulness worked-example images photos photos-apply
+.PHONY: onboarding tiers eval-tiers embedding-diagnosis metrics-table score-distribution faithfulness-summary-v2 faithfulness-v2 faithfulness-summary data eda embed demo queries human-cards eval eval-dev refine compare-human test simulate eval-simulated xwines map-mockup app judge judge-agree xwines-cf embed-gemini gemini-subcatalogue faithfulness worked-example images photos photos-apply
 
 # Definition of done for S0: `make data` gives the cleaned parquet, the
 # test/dev IDs and all EDA figures. The two steps are recipe lines, not
@@ -86,6 +86,10 @@ judge:
 
 # Agreement of your hand scores (and the second LLM's, if its file exists) with the judge
 # -> results/judge/agreement.csv
+# Cold start by onboarding questions vs a random cold start, 50 simulated X-Wines users -> results/onboarding.csv
+onboarding:
+	$(PYTHON) -m sensoryrec.onboarding
+
 # Query difficulty tiers: seeded template queries -> data/queries/query_set_v1.csv
 tiers:
 	$(PYTHON) -m sensoryrec.tiers

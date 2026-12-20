@@ -433,3 +433,9 @@ tiers:
   hard_region:
     - "{colour} from {place}"
     - "Something from {place}, {colour} please"
+
+onboarding:
+  # Cold start by three questions (DECISIONS.md, 20 Dec 2026): make onboarding,
+  # simulated X-Wines users from the CF sample -> results/onboarding.csv
+  n_users: 50
+  k: 10

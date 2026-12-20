@@ -1,7 +1,7 @@
 PYTHON ?= python
 export PYTHONPATH := src
 
-.PHONY: judge-calibrate-agree judge-calibrate onboarding tiers eval-tiers embedding-diagnosis metrics-table score-distribution faithfulness-summary-v2 faithfulness-v2 faithfulness-summary data eda embed demo queries human-cards eval eval-dev refine compare-human test simulate eval-simulated xwines map-mockup app judge judge-agree xwines-cf embed-gemini gemini-subcatalogue faithfulness worked-example images photos photos-apply
+.PHONY: judge-v2 judge-calibrate-agree judge-calibrate onboarding tiers eval-tiers embedding-diagnosis metrics-table score-distribution faithfulness-summary-v2 faithfulness-v2 faithfulness-summary data eda embed demo queries human-cards eval eval-dev refine compare-human test simulate eval-simulated xwines map-mockup app judge judge-agree xwines-cf embed-gemini gemini-subcatalogue faithfulness worked-example images photos photos-apply
 
 # Definition of done for S0: `make data` gives the cleaned parquet, the
 # test/dev IDs and all EDA figures. The two steps are recipe lines, not
@@ -89,6 +89,10 @@ judge:
 # Rubric v2 calibration: 100 new requests judged under v1 and v2 (needs GEMINI_API_KEY) -> results/judge/calibration/
 judge-calibrate:
 	$(PYTHON) -m sensoryrec.judge_v2
+
+# Rubric v2 on the 150 requests, the same lists as v1 (needs GEMINI_API_KEY; resumable) -> results/judge/v2/
+judge-v2:
+	$(PYTHON) -m sensoryrec.judge_v2 --full
 
 # Second judge (another model family) vs Gemini on rubric v2 -> results/judge/calibration/second_judge_agreement.csv
 judge-calibrate-agree:

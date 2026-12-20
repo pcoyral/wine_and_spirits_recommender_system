@@ -774,3 +774,17 @@ Corrections to the meeting summary, checked against the data:
   (`results/xwines_cf/data_summary.csv`).
 - The 512-token limit is model-specific; the real limits of the models used
   are checked in the TF-IDF-vs-embeddings diagnosis, not assumed.
+
+## 2026-12-20 — Rubric v2 applied to the 150-request judge study
+
+- **Decision** (student, 20 Dec 2026, "Apply rubric v2"), after the
+  calibration (`results/judge/calibration/`, `docs/rubric_changelog.md`).
+- **How:** the same 900 lists judged under v1 (150 requests × 5 models +
+  random, read from `results/judge/items.csv`) are judged again under v2;
+  no model is refitted, so v1 and v2 score identical lists.
+  `make judge-v2` → `results/judge/v2/`.
+- **Reporting:** v1 and v2 side by side in the thesis, with the disclosure
+  that v2 was written after the v1 results were seen and calibrated on a
+  separate sample. v1 results are kept unchanged.
+- **Cost:** ~900 Gemini calls, about two days of the free quota; the run is
+  resumable from the cache.

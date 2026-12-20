@@ -61,3 +61,20 @@ def test_second_judge_agreement_per_dimension():
     assert t.loc["relevance", "pct_exact"] == 50.0 and t.loc["relevance", "pct_within_1"] == 100.0
     assert t.loc["query_fit", "mean_diff"] == 1.0                  # (0 + 2) / 2: the second judge is higher
     assert "price_fit" not in t.index                              # no case where both gave a price score
+
+
+def test_lists_from_items_keep_rank_order():
+    from sensoryrec.judge_v2 import lists_from_items
+    items = pd.DataFrame({"model": ["a", "a", "a", "b"], "query_id": [1, 1, 2, 1], "rank": [2, 1, 1, 1],
+                          "wine_id": [20, 10, 30, 40]})
+    assert lists_from_items(items) == {"a": {1: [10, 20], 2: [30]}, "b": {1: [40]}}
+
+
+def test_v2_summary_means_per_model():
+    from sensoryrec.judge_v2 import v2_summary
+    sets = pd.DataFrame({"model": ["m", "m", "m"], "tier": ["basic", "basic", "medium"], "relevance": [4, 2, 5],
+                         "query_fit": [3, 3, 3], "price_fit": [None, 5, None], "parsed": [True, True, True]})
+    s = v2_summary(sets)
+    overall = s[s["tier"] == "all"].iloc[0]
+    assert overall["relevance"] == pytest.approx(11 / 3) and overall["price_fit"] == 5 and overall["n_sets"] == 3
+    assert s[(s["tier"] == "basic")]["relevance"].item() == 3

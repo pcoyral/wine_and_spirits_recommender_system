@@ -129,6 +129,68 @@ def comparison(v1_sets, v2_sets):
                 "pct_1", "pct_2", "pct_3", "pct_4", "pct_5"]]
 
 
+def lists_from_items(items):
+    """model -> {query_id: wine_ids in rank order}: the lists judged under v1."""
+    lists = {}
+    for (model, query_id), g in items.sort_values("rank").groupby(["model", "query_id"], sort=False):
+        lists.setdefault(model, {})[query_id] = g["wine_id"].tolist()
+    return lists
+
+
+def judge_v2_only(sample, lists, wines, llm, prompt, k):
+    """v2 on every (request, model) list; same order as judge.judge_sets, so a
+    run stopped by the quota leaves complete comparisons for the requests it
+    reached."""
+    items, sets = [], []
+    for row in sample.itertuples():
+        for model, by_query in lists.items():
+            wine_ids = by_query[row.query_id]
+            base = {"query_id": row.query_id, "tier": row.tier, "model": model}
+            text = llm.generate(prompt.format(request=row.query, wines=describe(wines, wine_ids), k=k))
+            try:
+                scores, the_set = parse_v2(text, k)
+            except (ValueError, KeyError, TypeError) as error:
+                log.warning("v2: unusable answer for %s / %s: %s", row.query_id, model, error)
+                sets.append({**base, **{d: None for d in DIMENSIONS}, "parsed": False})
+                continue
+            items += [{**base, "rank": r, "wine_id": w, **sc}
+                      for r, (w, sc) in enumerate(zip(wine_ids, scores), start=1)]
+            sets.append({**base, **the_set, "parsed": True})
+    return pd.DataFrame(items), pd.DataFrame(sets)
+
+
+def v2_summary(sets):
+    """Mean set scores per model and tier (and over all tiers)."""
+    ok = sets[sets["parsed"]]
+    by_tier = ok.groupby(["model", "tier"], observed=True)[DIMENSIONS].mean().reset_index()
+    overall = ok.groupby("model")[DIMENSIONS].mean().reset_index().assign(tier="all")
+    n = ok.groupby("model").size().rename("n_sets").reset_index()
+    return pd.concat([by_tier, overall.merge(n, on="model")], ignore_index=True)
+
+
+def full_main():
+    """`make judge-v2`: rubric v2 on the 150 requests, the lists judged under v1."""
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    cfg = load_config()
+    j, c = cfg["judge"], cfg["judge"]["calibration"]
+    v1_dir = repo_path(j["out_dir"])
+    out = v1_dir / "v2"
+    out.mkdir(parents=True, exist_ok=True)
+    wines = pd.read_parquet(repo_path(cfg["paths"]["processed_dir"]) / "wines.parquet").set_index("wine_id")
+    sample = pd.read_csv(v1_dir / "sample.csv")
+    lists = lists_from_items(pd.read_csv(v1_dir / "items.csv"))
+    llm = llm_module.gemini_from_config(cfg, section="judge")
+    items, sets = judge_v2_only(sample, lists, wines, llm, c["prompt_v2"], j["k"])
+    items.to_csv(out / "items.csv", index=False)
+    sets.to_csv(out / "sets.csv", index=False)
+    v2_summary(sets).round(3).to_csv(out / "summary.csv", index=False)
+    v1_sets = pd.read_csv(v1_dir / "sets.csv")
+    comparison(v1_sets, sets).round(3).to_csv(out / "v1_vs_v2.csv", index=False)
+    log.info("%d / %d answers usable", int(sets["parsed"].sum()), len(sets))
+    if not sets["parsed"].all():
+        raise SystemExit("some answers were unusable (quota or format): run again tomorrow; answers so far are cached")
+
+
 def second_judge_agreement(second, key, v2_sets):
     """Agreement of a second judge (another model family) with Gemini, per
     v2 dimension, on the cases both scored (price: where both gave a score).
@@ -200,4 +262,9 @@ def main():
 
 if __name__ == "__main__":
     import sys
-    agree_main() if "--agree" in sys.argv else main()
+    if "--agree" in sys.argv:
+        agree_main()
+    elif "--full" in sys.argv:
+        full_main()
+    else:
+        main()

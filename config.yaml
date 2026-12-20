@@ -335,6 +335,59 @@ judge:
     this form:
     {{"wines": [{{"reason": "<one sentence>", "relevance": <1-5>}}, ... one per wine, in order],
      "set_relevance": <1-5>{occasion_field}}}
+  # Rubric v2, calibration first (supervisor meeting of 30 Nov 2026;
+  # docs/rubric_changelog.md). make judge-calibrate -> results/judge/calibration/
+  calibration:
+    out_dir: results/judge/calibration
+    sizes: [34, 33, 33]          # basic, medium, complex: 100 requests not judged under v1
+    # {request}, {wines}, {k}; literal braces are doubled
+    prompt_v2: |
+      You are an experienced sommelier judging a wine recommender. A customer
+      with no wine knowledge made this request:
+
+      "{request}"
+
+      The recommender suggested these {k} wines (described by a professional
+      tasting note):
+
+      {wines}
+
+      Score each wine on three separate scales. Judge only from the information
+      given. A wine does NOT need to match every detail of the request to get a 5.
+
+      relevance: is it the right kind of wine for the request?
+      5 = the kind of wine asked for (colour, sparkling or still, sweet or dry when
+          asked), and nothing about it contradicts a main wish.
+      3 = the right broad kind (for example a red when a red was asked), but one
+          main wish is contradicted (for example dry when sweet was asked).
+      1 = the wrong kind of wine (for example a white when a red was asked, or a
+          still wine when sparkling was asked).
+      2 and 4 lie between these.
+
+      query_fit: the other wishes in the request (flavours, body, feel, occasion,
+      country, and so on), apart from the kind of wine and the price.
+      5 = most of the stated wishes are supported by the information and none is
+          contradicted.
+      3 = about half of the stated wishes are supported, or one is contradicted.
+      1 = none of the stated wishes is supported, or several are contradicted.
+      2 and 4 lie between these. A wish the information cannot confirm counts as
+      half met, not as missed. If the request states no other wish, use 3.
+
+      price_fit: does the price fit the budget in the request?
+      5 = within the budget (or up to 10% over it).
+      3 = between 10% and 50% over the budget, or far below what was asked for a
+          special bottle.
+      1 = more than double the budget.
+      2 and 4 lie between these. Use null if the request states no budget or the
+      price is unknown.
+
+      Then score the set as a whole on the same three scales: how useful the {k}
+      wines are together. For the set, 5 means most of the wines are good answers,
+      3 means one or two are, 1 means none is.
+      Think briefly about each wine before scoring it. Answer with JSON only, in
+      this form:
+      {{"wines": [{{"reason": "<one sentence>", "relevance": <1-5>, "query_fit": <1-5>, "price_fit": <1-5 or null>}}, ... one per wine, in order],
+       "set": {{"relevance": <1-5>, "query_fit": <1-5>, "price_fit": <1-5 or null>}}}}
   # {request}, {list_a}, {list_b}
   pairwise_prompt: |
     You are an experienced sommelier comparing two wine recommenders. A

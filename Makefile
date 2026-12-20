@@ -1,7 +1,7 @@
 PYTHON ?= python
 export PYTHONPATH := src
 
-.PHONY: onboarding tiers eval-tiers embedding-diagnosis metrics-table score-distribution faithfulness-summary-v2 faithfulness-v2 faithfulness-summary data eda embed demo queries human-cards eval eval-dev refine compare-human test simulate eval-simulated xwines map-mockup app judge judge-agree xwines-cf embed-gemini gemini-subcatalogue faithfulness worked-example images photos photos-apply
+.PHONY: judge-calibrate onboarding tiers eval-tiers embedding-diagnosis metrics-table score-distribution faithfulness-summary-v2 faithfulness-v2 faithfulness-summary data eda embed demo queries human-cards eval eval-dev refine compare-human test simulate eval-simulated xwines map-mockup app judge judge-agree xwines-cf embed-gemini gemini-subcatalogue faithfulness worked-example images photos photos-apply
 
 # Definition of done for S0: `make data` gives the cleaned parquet, the
 # test/dev IDs and all EDA figures. The two steps are recipe lines, not
@@ -86,6 +86,10 @@ judge:
 
 # Agreement of your hand scores (and the second LLM's, if its file exists) with the judge
 # -> results/judge/agreement.csv
+# Rubric v2 calibration: 100 new requests judged under v1 and v2 (needs GEMINI_API_KEY) -> results/judge/calibration/
+judge-calibrate:
+	$(PYTHON) -m sensoryrec.judge_v2
+
 # Cold start by onboarding questions vs a random cold start, 50 simulated X-Wines users -> results/onboarding.csv
 onboarding:
 	$(PYTHON) -m sensoryrec.onboarding

@@ -362,6 +362,10 @@ xwines_cf:
   head_share: 0.8       # the most-liked wines holding 80% of likes are the head
   n_factors: 64
   k_values: [5, 10]
+  # hybrid = w * PureSVD + (1 - w) * content; w chosen by HR@10 on validation
+  # users, never the evaluated ones (DECISIONS.md, 20 Dec 2026)
+  hybrid_weights: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+  n_val_users: 2000
   out_dir: results/xwines_cf
 
 images:

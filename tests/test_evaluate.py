@@ -72,7 +72,8 @@ def test_evaluate_end_to_end():
     assert overall["model"].tolist() == ["popularity", "tfidf", "attribute", "semantic"]
     assert list(overall.columns) == ["model", "n_queries", "hr@2", "ndcg@2", "coverage", "winery_coverage",
                                      "variety_coverage", "tail_share", "tail_share_le0", "tail_share_le3",
-                                     "gini_wine", "gini_winery", "novelty", "ild"]
+                                     "gini_wine", "gini_winery", "novelty", "ild", "distinct_wines",
+                                     "personalization"]
     assert (overall["n_queries"] == 2).all()
     assert len(by_band) == 4 * 2  # 4 models x 2 bands
     # Popularity: winery A (3 counted reviews) first, so the top 2 are wines 1 and 2
@@ -121,8 +122,10 @@ def test_evaluate_simulated_has_no_accuracy_columns():
     assert list(table.columns) == ["model", "n_queries", "slots", "distinct_wines",
                                    "coverage", "winery_coverage", "variety_coverage",
                                    "tail_share", "tail_share_le0", "tail_share_le3", "gini_wine",
-                                   "gini_winery", "novelty", "ild"]
+                                   "gini_winery", "novelty", "ild", "personalization"]
     assert (table["n_queries"] == 3).all()
+    # Popularity gives everyone the same list -> personalization 0
+    assert table.set_index("model").loc["popularity", "personalization"] == 0.0
     # Popularity answers every query with wines 1 and 2: the curve stays flat at 2 wines
     pop = curve[curve["model"] == "popularity"]
     assert pop["n_queries"].tolist() == [2, 3] and pop["distinct_wines"].tolist() == [2, 2]

@@ -53,11 +53,21 @@ The collaborative-filtering experiment uses a seeded sample of 50,000 users
 `results/xwines_cf/likes_distribution.csv` counts the wines by how many likes
 they received in training:
 
-(The table is added here once the current `make xwines-cf` run has written the file.)
+| Likes in training | Wines | Share of the 100,646 wines |
+|---|---|---|
+| 0 (cold) | 32,306 | 32.10% |
+| 1–9 | 54,102 | 53.75% |
+| 10–99 | 13,602 | 13.51% |
+| 100+ | 636 | 0.63% |
+
+Of the 10,000 held-out wines the evaluated users liked next, 320 had no like
+in training, 2,749 had 1–9, 5,031 had 10–99 and 1,900 had 100+
+(`results/xwines_cf/by_item_group.csv`).
 
 Two different views, not to be confused:
-- **Across the catalogue**, many wines have no like at all in the sample,
-  because 50,000 users cannot cover 100,646 wines.
+- **Across the catalogue**, about a third of the wines have no like at all
+  in the sample and most have 1–9, because 50,000 users cannot cover 100,646
+  wines.
 - **Among the held-out wines** that the evaluated users actually liked next
   (`results/xwines_cf/by_item_group.csv`), most had 10–99 likes and very few
   had none: people tend to move on to wines others already liked. These few

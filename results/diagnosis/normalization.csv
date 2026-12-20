@@ -1,0 +1,15 @@
+model,vectors,n,min_norm,max_norm,mean_norm
+semantic,raw encoder output (200 notes),200,1.0,1.0,1.0
+semantic,stored note vectors,10000,1.0,1.0,1.0
+semantic,query vectors used,200,1.0,1.0,1.0
+semantic_bge,raw encoder output (200 notes),200,1.0,1.0,1.0
+semantic_bge,stored note vectors,10000,1.0,1.0,1.0
+semantic_bge,query vectors used,200,1.0,1.0,1.0
+semantic_gemini,stored note vectors,10000,1.0,1.0,1.0
+semantic_gemini,query vectors used,200,1.0,1.0,1.0
+semantic_mpnet,raw encoder output (200 notes),200,1.0,1.0,1.0
+semantic_mpnet,stored note vectors,10000,1.0,1.0,1.0
+semantic_mpnet,query vectors used,200,1.0,1.0,1.0
+semantic_bge_base,raw encoder output (200 notes),200,1.0,1.0,1.0
+semantic_bge_base,stored note vectors,10000,1.0,1.0,1.0
+semantic_bge_base,query vectors used,200,1.0,1.0,1.0

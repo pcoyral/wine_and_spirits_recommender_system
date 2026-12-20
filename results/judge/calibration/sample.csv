@@ -1,0 +1,101 @@
+query_id,tier,model,query
+3,basic,semantic,"Can you help me find a red wine that tastes like coffee and vanilla, and feels really smooth? I'm curious to try something different today."
+31,basic,attribute,"I want to try a new wine from America, and I am looking to spend between 20 and 40 euros."
+51,basic,random,Can you recommend a rosé that isn't too heavy and tastes like peach with some spices? I'm curious to try something new.
+54,basic,semantic_bge,"Hi, I am looking for a sparkling wine that is nice and light."
+69,basic,tfidf,"I'm looking for any kind of wine that feels really strong, heavy, and warming."
+265,basic,popularity,Can you help me find a sweet dessert wine? I just want something easy that everyone will like and won't go wrong with.
+371,basic,semantic,Can I get a rosé that isn't too heavy and tastes like green apple?
+398,basic,attribute,Do you have a light sparkling wine that tastes like vanilla and red berries?
+482,basic,random,Can you suggest any type of wine that tastes like tropical fruit and is a really safe choice?
+512,basic,semantic_bge,"I am looking for a sweet dessert wine that feels creamy, ideally made by a small independent maker."
+514,basic,tfidf,"Hi, I would love to try a new red wine today that tastes like spices and chocolate."
+532,basic,popularity,Do you have any red wine from Germany that is a little bit sweet? I drink wine sometimes and wanted to try that.
+544,basic,semantic,"Hi, I am looking for a white wine that tastes like flowers and butter. Can you help me find one?"
+561,basic,attribute,"Hi, I need a bottle of wine that is a little bit sweet, but please make sure it is not too heavy."
+563,basic,random,"I am looking to try a new rosé that tastes like tropical fruit, and I'd like to keep it under 15 euros."
+571,basic,semantic_bge,"Can you help me find a strong, heavy sweet wine that tastes like chocolate for after dinner? I want to try something totally new today."
+577,basic,tfidf,"Hi, I am looking for a cheap red wine that feels really warming. What do you have?"
+602,basic,popularity,I am looking for a sweet dessert wine that feels warming. Do you have anything like that?
+629,basic,semantic,Can I get a sparkling wine that tastes like lemon and feels really crisp? I am curious to try something totally new today.
+631,basic,attribute,I'd love to try a new sparkling wine that's a little sweet and tastes like flowers. What do you have?
+701,basic,random,Can you recommend a new sparkling wine that feels really crisp? I want to try something different today.
+719,basic,semantic_bge,"Hi, I am looking for a cheap bottle of rosé that is light and easy to drink."
+727,basic,tfidf,"Hi, I need a bottle of wine that is totally dry and costs less than 25 euros. What do you suggest?"
+794,basic,popularity,Can I get a light red wine that is really popular and that everyone likes?
+798,basic,semantic,Can I get a white wine that tastes like honey for under 15 euros?
+817,basic,attribute,"Can you help me find a strong, heavy sweet wine from New Zealand to go with dessert?"
+821,basic,random,I'd love to try a new white wine that feels really crisp. What do you recommend?
+832,basic,semantic_bge,"Hi, I am looking for a cheap sparkling wine that tastes like red berries and peach, and I would love to try something new."
+833,basic,tfidf,"Can you pick a really safe bottle of wine for me that tastes like pepper and spices, since I want to try something new?"
+857,basic,popularity,I'd love to try a new rosé that is totally dry and tastes like tropical fruit and lemon. Can you suggest something like that?
+861,basic,semantic,I am looking for a sweet wine from New Zealand to go with dessert. Can you help me find one?
+876,basic,attribute,"I would love to try a new red wine that isn't too heavy, and I want to spend less than 15 euros. What do you suggest?"
+929,basic,random,Can you recommend a popular sweet dessert wine that tastes like chocolate and red berries that everyone seems to like?
+974,basic,semantic_bge,Do you have a sweet dessert wine that tastes like flowers?
+9,medium,tfidf,Can I get a sweet rosé that tastes like herbs and feels really smooth?
+14,medium,popularity,"Can you help me find a white wine that tastes like tropical fruit and feels really creamy, for under 15 euros?"
+39,medium,semantic,"Can you help me find a sweet pink wine that is light, costs under 25 euros, and is a popular crowd-pleaser?"
+62,medium,attribute,"Can I get some sparkling wine that is a little sweet and light, with green apple and herb tastes, and something unusual I have never heard of?"
+76,medium,random,Can you help me find a bottle of wine that isn't sweet at all? I want something really strong and heavy that feels nice and warming.
+97,medium,semantic_bge,Can I get an Italian sparkling wine that tastes sweet like green apple for under 15 euros?
+121,medium,tfidf,"Do you have a cheap sweet American dessert wine that is not too heavy, with vanilla and coffee flavours?"
+146,medium,popularity,"Can I get an easy-to-drink sparkling wine from Chile that tastes like peach and vanilla, and is something unusual I have never heard of?"
+172,medium,semantic,Can you recommend an easy-to-drinking sparkling wine from South Africa that costs under 25 euros?
+178,medium,attribute,Do you have any sweet red wine from Argentina that tastes a bit like nuts?
+213,medium,random,"Hi, can you help me find any kind of wine that is a little sweet and light, and tastes like coffee and lemon?"
+239,medium,semantic_bge,"I am looking for an easy-going white wine that feels a bit creamy, but not too heavy. Do you have anything made by a smaller producer?"
+240,medium,tfidf,"Hi, can I get a sweet sparkling wine that tastes like red berries and tropical fruit? I want something totally unusual that I have never heard of before."
+288,medium,popularity,"Can I get a sweet rosé that tastes like peach and feels smooth, for under 15 euros?"
+367,medium,semantic,"Hi, I am looking for a cheap white wine that is completely dry and really easy to drink. Do you have anything new I could try?"
+420,medium,attribute,"Can you recommend a popular sweet dessert wine that everyone loves, something light, easy to drink, and really juicy?"
+476,medium,random,"Hi, I am looking for a white wine that is a little sweet, tastes like lemon, and feels really juicy."
+526,medium,semantic_bge,Do you have any sweet sparkling wine from a small maker in Argentina that tastes like peach and vanilla?
+539,medium,tfidf,"Can you recommend a light, slightly sweet German sparkling wine that tastes like cherry and red berries? I am curious to try something new."
+567,medium,popularity,"I am looking for a light, sweet dessert wine that tastes like juicy dark berries."
+646,medium,semantic,"Can I get a strong, heavy white wine that tastes like flowers and peach, feels super crisp, and is just a really safe, can't-go-wrong choice?"
+647,medium,attribute,"Hi, I want to try something new and I am looking for a cheap, sweet red wine that is really easy to drink."
+654,medium,random,"Hi, do you have a cheap bottle of rosé that is completely dry and light?"
+669,medium,semantic_bge,"Can you help me find a sweet, light wine from Argentina that tastes like green apple?"
+738,medium,tfidf,"Can you help me find a strong, heavy dessert wine that tastes sweet like lemon and feels really juicy?"
+761,medium,popularity,Do you have any sparkling wine from Chile that tastes a bit sweet with tropical fruit flavours and isn't too heavy?
+777,medium,semantic,"I need a red wine that is sweet and light, with a nutty taste, to give as a present, and price doesn't matter."
+785,medium,attribute,"Do you have a rosé from Chile that is a little sweet, light, and tastes like peach?"
+805,medium,random,"I am looking for a red wine that is a little sweet and feels light and juicy, and I would love one that tastes like nuts."
+850,medium,semantic_bge,I'd love to try a new white wine that is nice and smooth without being too heavy. Do you have anything made by a small independent maker?
+892,medium,tfidf,"Can I get a dry rosé that tastes like cherry and red berries, and costs between 20 and 40 euros?"
+904,medium,popularity,Can I get a dry white wine from Portugal that is light and has some spice to it? I want to try something different today.
+909,medium,semantic,"I would love to try something new, like a sweet rosé from Austria that has nice spices in it. Can you show me a popular one that everyone seems to like?"
+59,complex,attribute,I am making fish for dinner and want to try a new white wine that is light and feels really fresh.
+133,complex,random,"Can you recommend a sweet, heavy wine with lots of spices for our Christmas dinner? I'd love to try something new."
+143,complex,semantic_bge,"Can you help me find a light, crisp wine that tastes like honey and herbs to drink while watching a film?"
+210,complex,tfidf,I want to try a sweet wine with herbs and pepper for a quiet night at home.
+222,complex,popularity,"I am looking for a light, sweet dessert wine that tastes like coffee, and it needs to be under 25 euros to drink while watching a film."
+245,complex,semantic,"I want to try a new wine with a peppery taste for a cold winter night, ideally under 15 euros. What do you suggest?"
+250,complex,attribute,"Can I get a strong, heavy, sweet cherry wine to drink when people give their speeches at a wedding, and keep it under 25 euros?"
+258,complex,random,"Can I get a sparkling wine that is not sweet at all, tastes like butter and honey, and feels crisp for raising a glass at a wedding?"
+273,complex,semantic_bge,I need a light red wine that tastes like flowers and chocolate to give to my boss.
+302,complex,tfidf,"Hey, I need a sparkling wine for a birthday party that's under 15 euros, and I want to try something new, but nothing too crazy so everyone will like it."
+315,complex,popularity,"Hi, I am looking for a popular rosé that is not sweet at all, tastes like peach, and feels really smooth for a barbecue. What would you suggest trying?"
+322,complex,semantic,"Hi, I need a cheap white wine under 15 euros that feels kind of creamy and light for a picnic."
+341,complex,attribute,Can you recommend a dry sparkling wine with a peachy flavour that would be nice for a picnic? I'd love to try something new!
+346,complex,random,"Can I try a new rosé that is dry, light, and smooth, with flavors of tropical fruit and flowers, to drink while watching a film?"
+347,complex,semantic_bge,"I need a nice sweet wine for a spicy curry, light and tasting of honey and nuts. Price doesn't matter because it's a present."
+350,complex,tfidf,"I need a really nice bottle of white wine for my boss as a gift, so price doesn't matter at all. Could you find me one that tastes like vanilla and honey?"
+431,complex,popularity,"We are having a romantic dinner tonight and I would love a sweet dessert wine from a small maker that feels nice and warming, but not too heavy."
+433,complex,semantic,Can you recommend a creamy white wine from Greece with some spice that would go well with a fish dinner?
+471,complex,attribute,"Hi, I need a rosé that's a little sweet with flower and cherry flavours for my boss, and it has to be under 15 euros."
+495,complex,random,"I need a sweet wine for dessert that tastes like red berries and lemon, made by a small producer, to drink on a hot summer afternoon."
+633,complex,semantic_bge,Can you recommend a slightly sweet white wine from Portugal that tastes like tropical fruit and is nice and light for a hot summer afternoon?
+641,complex,tfidf,"Can you recommend a sweet, light Austrian wine that tastes like tropical fruit for a picnic? I'm curious to try something new."
+649,complex,popularity,"Hi, I need a light sparkling wine that tastes like red berries and butter with a juicy feel for a birthday party, and I want to try something new for under 15 euros."
+656,complex,semantic,Do you have an easy-drinking sweet white wine that tastes like green apple and vanilla for under 15 euros to take to a birthday party?
+700,complex,attribute,I'm looking for a bubbly wine that isn't too heavy and tastes a bit like herbs to go with pizza tonight.
+737,complex,random,Can you help me find a sweet wine that tastes like coffee and lemon to try for Christmas dinner?
+751,complex,semantic_bge,Can you recommend a cheap red wine that tastes like vanilla for our Christmas dinner? I would love to try something new.
+784,complex,tfidf,"I need a strong, heavy white wine that is a little sweet with peach and spice flavors for under 25 euros for celebrating at a wedding."
+791,complex,popularity,Can you recommend a weird wine I've never heard of that's a little sweet and light for under 25 euros to drink while watching a film?
+796,complex,semantic,"Hi, I need a sweet dessert wine for a romantic dinner that isn't too heavy, and I'd love to try something made by a small independent maker."
+800,complex,attribute,"Can you find me an unusual red wine I've never heard of that isn't sweet at all, has a smooth, light feel with chocolate and nut flavours, and would go well with a fish dinner?"
+849,complex,random,"I need a sweet wine for dessert that is smooth and not too heavy, perfect for a hot summer afternoon."
+856,complex,semantic_bge,"We are having fish for dinner and I would love a sweet dessert wine that is light, ideally costing between 20 and 40 euros. What would you recommend for something totally new to try?"

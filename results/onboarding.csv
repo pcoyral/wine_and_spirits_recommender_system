@@ -1,0 +1,3 @@
+method,n_users,hr_at_k,type_match,grape_match,k
+onboarding,50,0.0,0.774,0.292,10
+random,50,0.0,0.482,0.08,10

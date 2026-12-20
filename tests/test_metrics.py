@@ -131,3 +131,17 @@ def test_novelty_refuses_zero_popularity():
 def test_novelty_skips_empty_lists():
     # The empty list (e.g. a filter nobody passed) is skipped: only [1] counts -> 1 bit
     assert novelty([[1], []], {1: 0.5}) == pytest.approx(1.0)
+
+
+def test_personalization_by_hand():
+    from sensoryrec.metrics import personalization
+    # identical lists -> 0; disjoint -> 1
+    assert personalization([[1, 2], [1, 2], [1, 2]]) == pytest.approx(0.0)
+    assert personalization([[1, 2], [3, 4]]) == pytest.approx(1.0)
+    # pairs: (A,B) share 1 of 2 -> 0.5; (A,C) 0; (B,C) 0 -> mean overlap 1/6 -> 5/6
+    assert personalization([[1, 2], [2, 3], [4, 5]]) == pytest.approx(5 / 6)
+    # sampled pairs stay in [0, 1] and are seeded
+    many = [[i, i + 1] for i in range(300)]
+    assert personalization(many, n_pairs=500) == personalization(many, n_pairs=500)
+    with pytest.raises(ValueError):
+        personalization([[1, 2]])

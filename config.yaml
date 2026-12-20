@@ -340,6 +340,9 @@ judge:
   calibration:
     out_dir: results/judge/calibration
     sizes: [34, 33, 33]          # basic, medium, complex: 100 requests not judged under v1
+    # a second judge from another model family (Claude) on 30 of the 100 sets,
+    # blind to the model and to Gemini's scores (key: calibration/second_judge_key.csv)
+    second_judge: data/judge_v2_second_judge.csv
     # {request}, {wines}, {k}; literal braces are doubled
     prompt_v2: |
       You are an experienced sommelier judging a wine recommender. A customer

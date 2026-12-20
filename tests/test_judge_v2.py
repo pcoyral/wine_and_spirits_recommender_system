@@ -49,3 +49,15 @@ def test_comparison_puts_v1_next_to_v2():
     assert t.loc[("v1", "set_relevance", "m"), "mean"] == 3.0
     assert t.loc[("v2", "relevance", "all"), "mean"] == 4.5
     assert t.loc[("v2", "price_fit", "m"), "n"] == 1                 # null price is not a score
+
+
+def test_second_judge_agreement_per_dimension():
+    from sensoryrec.judge_v2 import second_judge_agreement
+    key = pd.DataFrame({"case": [1, 2], "query_id": [10, 11], "model": ["a", "b"]})
+    second = pd.DataFrame({"case": [1, 2], "relevance": [4, 2], "query_fit": [3, 3], "price_fit": [None, 5]})
+    v2 = pd.DataFrame({"query_id": [10, 11], "model": ["a", "b"], "relevance": [4, 3], "query_fit": [3, 1],
+                       "price_fit": [2, None]})
+    t = second_judge_agreement(second, key, v2).set_index("dimension")
+    assert t.loc["relevance", "pct_exact"] == 50.0 and t.loc["relevance", "pct_within_1"] == 100.0
+    assert t.loc["query_fit", "mean_diff"] == 1.0                  # (0 + 2) / 2: the second judge is higher
+    assert "price_fit" not in t.index                              # no case where both gave a price score

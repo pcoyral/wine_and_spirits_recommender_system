@@ -1,0 +1,4 @@
+dimension,n,pct_exact,pct_within_1,spearman,mean_diff
+relevance,30,40.0,93.333,0.812,0.2
+query_fit,30,73.333,96.667,0.895,0.1
+price_fit,6,83.333,100.0,0.985,0.167

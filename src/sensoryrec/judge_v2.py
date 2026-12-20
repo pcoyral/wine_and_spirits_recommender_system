@@ -129,6 +129,34 @@ def comparison(v1_sets, v2_sets):
                 "pct_1", "pct_2", "pct_3", "pct_4", "pct_5"]]
 
 
+def second_judge_agreement(second, key, v2_sets):
+    """Agreement of a second judge (another model family) with Gemini, per
+    v2 dimension, on the cases both scored (price: where both gave a score).
+    second: case + one column per dimension; key: case -> query_id, model."""
+    from sensoryrec.judge import agreement
+    merged = second.merge(key, on="case")
+    rows = []
+    for d in DIMENSIONS:
+        human = merged[["query_id", "model", d]].dropna().rename(columns={d: "human"})
+        judge = v2_sets[["query_id", "model", d]].dropna().rename(columns={d: "judge"})
+        if human.merge(judge, on=["query_id", "model"]).empty:
+            continue
+        rows.append({"dimension": d, **agreement(human, judge)})
+    return pd.DataFrame(rows)
+
+
+def agree_main():
+    """`make judge-calibrate-agree`: the second judge vs Gemini on rubric v2."""
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    cfg = load_config()
+    c = cfg["judge"]["calibration"]
+    out = repo_path(c["out_dir"])
+    table = second_judge_agreement(pd.read_csv(repo_path(c["second_judge"])),
+                                   pd.read_csv(out / "second_judge_key.csv"), pd.read_csv(out / "v2_sets.csv"))
+    table.round(3).to_csv(out / "second_judge_agreement.csv", index=False)
+    log.info("\n%s", table.round(3).to_string(index=False))
+
+
 def main():
     from sensoryrec.recommenders import build_models
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -171,4 +199,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    agree_main() if "--agree" in sys.argv else main()

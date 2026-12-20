@@ -49,5 +49,14 @@ far (v1 and the calibration use the full-catalogue models), and a second
 judge from another model family scores a subset of the calibration sets
 before v2 is applied.
 
-**Calibration result:** see `results/judge/calibration/comparison.csv`
-(filled in by `make judge-calibrate`; no numbers are written here by hand).
+**Calibration result** (20 Dec 2026; no numbers are written here by hand):
+- v1 next to v2 on the same 100 sets: `results/judge/calibration/comparison.csv`
+  (`make judge-calibrate`, run 50607275598; every answer parsed).
+- Second judge from another model family (Claude), blind to the model and
+  to Gemini's scores, on 30 of the 100 sets (5 per list):
+  `data/judge_v2_second_judge.csv`, agreement per dimension in
+  `results/judge/calibration/second_judge_agreement.csv`
+  (`make judge-calibrate-agree`). Caveat: this annotator also wrote the
+  project's code, so it is independent of Gemini but not of the project.
+- **Status: waiting for the student's approval** before v2 is applied to the
+  150-request study.

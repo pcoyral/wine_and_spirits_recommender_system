@@ -362,6 +362,10 @@ xwines_cf:
   head_share: 0.8       # the most-liked wines holding 80% of likes are the head
   n_factors: 64
   k_values: [5, 10]
+  # hybrid = w * PureSVD + (1 - w) * content; w chosen by HR@10 on validation
+  # users, never the evaluated ones (DECISIONS.md, 20 Dec 2026)
+  hybrid_weights: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+  n_val_users: 2000
   out_dir: results/xwines_cf
 
 images:
@@ -380,3 +384,23 @@ photos:
   photos_dir: data/images/photos
   models: [semantic]    # the demo wines of the engines the app shows
   pause_seconds: 7
+
+diagnosis:
+  # Why TF-IDF beats the embedding models (supervisor meeting of 30 Nov 2026):
+  # make embedding-diagnosis -> results/diagnosis/ (separate from the main results)
+  out_dir: results/diagnosis
+  k: 10
+  # Google's model page for gemini-embedding-001 (checked 20 Dec 2026): input limit 2,048 tokens
+  gemini_input_tokens: 2048
+  # Two more open models as a sensitivity check; revision left empty = the
+  # hub's current commit, resolved and logged in extra_model_revisions.csv
+  extra_models:
+    - name: semantic_mpnet
+      model: sentence-transformers/all-mpnet-base-v2
+      revision:
+      batch_size: 32
+    - name: semantic_bge_base
+      model: BAAI/bge-base-en-v1.5
+      revision:
+      batch_size: 32
+      query_prefix: "Represent this sentence for searching relevant passages: "

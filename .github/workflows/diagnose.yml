@@ -1,7 +1,9 @@
-# Why TF-IDF beats the embedding models (make embedding-diagnosis) on
+# Why TF-IDF beats the embedding models (make embedding-diagnosis) and the
+# query difficulty tiers (make eval-tiers) on
 # GitHub's machines, where the embedding models can be downloaded. Uses the
-# Gemini note batches and query embeddings saved on gemini-results, so no new
-# Gemini request is needed. Results go to the branch diagnosis-results.
+# Gemini note batches and query embeddings saved on gemini-results; only the
+# ~300 tier queries are new Gemini requests (cached and saved). Results go to
+# the branch diagnosis-results.
 # Starts on a push to the branch `run-diagnose`.
 name: Embedding diagnosis
 
@@ -43,15 +45,19 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: make embedding-diagnosis
+      - name: Query difficulty tiers (about 300 new Gemini query embeddings, cached)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: make eval-tiers
       - name: Summary page
         if: always()
         run: |
-          for f in results/diagnosis/*.csv; do echo "### $f"; echo '```'; cat "$f"; echo '```'; done >> "$GITHUB_STEP_SUMMARY" || true
+          for f in results/diagnosis/*.csv results/tiers.csv; do echo "### $f"; echo '```'; cat "$f"; echo '```'; done >> "$GITHUB_STEP_SUMMARY" || true
       - name: Save on the branch diagnosis-results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B diagnosis-results
-          git add results/diagnosis
+          git add results/diagnosis results/tiers.csv data/llm_cache
           git commit -m "Embedding diagnosis (run ${{ github.run_id }})"
           git push --force origin diagnosis-results

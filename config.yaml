@@ -404,3 +404,32 @@ diagnosis:
       revision:
       batch_size: 32
       query_prefix: "Represent this sentence for searching relevant passages: "
+
+tiers:
+  # Query difficulty tiers (supervisor meeting of 30 Nov 2026; DECISIONS.md
+  # 20 Dec 2026): query_set_v1, seeded templates, targets from the test wines
+  out: data/queries/query_set_v1.csv
+  colours: data/variety_colour.csv
+  n_per_tier: 100
+  k: 10
+  leak_ngram: 4          # a query may not share 4 consecutive words with its target's note
+  occasions: [a date night, a barbecue, a dinner party, a picnic, a weeknight dinner, a birthday, a quiet evening at home]
+  easy:
+    - "{colour} for {occasion}"
+    - "I need {colour} for {occasion}"
+    - "Can you suggest {colour} for {occasion}?"
+  # everyday flavour words, all in the [everyday] list of data/wine_vocab.txt
+  descriptors: [cherry, berry, plum, blackberry, raspberry, strawberry, blueberry, cranberry, apple, pear, peach,
+                apricot, lemon, lime, orange, grapefruit, citrus, pineapple, melon, honey, vanilla, chocolate,
+                coffee, caramel, cinnamon, pepper, licorice, mint, rose, almond]
+  medium:
+    - "{colour} that tastes of {flavour}"
+    - "I would like {colour} with some {flavour}"
+    - "Do you have {colour} with a {flavour} flavour?"
+  # hard tier: the only one exempt from rule 5 (names a grape or a region)
+  hard_grape:
+    - "A {grape} from {country}"
+    - "I'm looking for a {grape}"
+  hard_region:
+    - "{colour} from {place}"
+    - "Something from {place}, {colour} please"

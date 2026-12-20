@@ -445,16 +445,16 @@ diagnosis:
   k: 10
   # Google's model page for gemini-embedding-001 (checked 20 Dec 2026): input limit 2,048 tokens
   gemini_input_tokens: 2048
-  # Two more open models as a sensitivity check; revision left empty = the
-  # hub's current commit, resolved and logged in extra_model_revisions.csv
+  # Two more open models as a sensitivity check, pinned to the revisions the
+  # first run resolved (results/diagnosis/extra_model_revisions.csv)
   extra_models:
     - name: semantic_mpnet
       model: sentence-transformers/all-mpnet-base-v2
-      revision:
+      revision: e8c3b32edf5434bc2275fc9bab85f82640a19130   # pinned from run 50606700398
       batch_size: 32
     - name: semantic_bge_base
       model: BAAI/bge-base-en-v1.5
-      revision:
+      revision: a5beb1e3e68b9ab74eb54cfd186867f64f240e1a   # pinned from run 50606700398
       batch_size: 32
       query_prefix: "Represent this sentence for searching relevant passages: "
 

@@ -384,3 +384,23 @@ photos:
   photos_dir: data/images/photos
   models: [semantic]    # the demo wines of the engines the app shows
   pause_seconds: 7
+
+diagnosis:
+  # Why TF-IDF beats the embedding models (supervisor meeting of 30 Nov 2026):
+  # make embedding-diagnosis -> results/diagnosis/ (separate from the main results)
+  out_dir: results/diagnosis
+  k: 10
+  # Google's model page for gemini-embedding-001 (checked 20 Dec 2026): input limit 2,048 tokens
+  gemini_input_tokens: 2048
+  # Two more open models as a sensitivity check; revision left empty = the
+  # hub's current commit, resolved and logged in extra_model_revisions.csv
+  extra_models:
+    - name: semantic_mpnet
+      model: sentence-transformers/all-mpnet-base-v2
+      revision:
+      batch_size: 32
+    - name: semantic_bge_base
+      model: BAAI/bge-base-en-v1.5
+      revision:
+      batch_size: 32
+      query_prefix: "Represent this sentence for searching relevant passages: "

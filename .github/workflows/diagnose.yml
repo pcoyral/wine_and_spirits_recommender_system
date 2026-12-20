@@ -1,0 +1,63 @@
+# Why TF-IDF beats the embedding models (make embedding-diagnosis) and the
+# query difficulty tiers (make eval-tiers) on
+# GitHub's machines, where the embedding models can be downloaded. Uses the
+# Gemini note batches and query embeddings saved on gemini-results; only the
+# ~300 tier queries are new Gemini requests (cached and saved). Results go to
+# the branch diagnosis-results.
+# Starts on a push to the branch `run-diagnose`.
+name: Embedding diagnosis
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [run-diagnose]
+
+permissions:
+  contents: write
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip}
+      - name: Install
+        run: pip install -r requirements.txt && pip install -e .
+      - name: Unit tests
+        run: make test
+      - name: Gemini embeddings saved earlier (branch gemini-results)
+        run: |
+          git fetch --depth 1 origin gemini-results
+          git checkout FETCH_HEAD -- data/llm_cache data/processed/embeddings_subcatalogue/gemini_batches
+      - name: Raw data, cleaning, split unchanged
+        run: |
+          mkdir -p data/raw
+          curl -sSfL -o data/raw/winemag-data-130k-v2.csv \
+            https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2019/2019-05-28/winemag-data-130k-v2.csv
+          expected=$(python -c "import json; print(json.load(open('results/eda/data_manifest.json'))['raw_sha256'])")
+          echo "$expected  data/raw/winemag-data-130k-v2.csv" | sha256sum --check
+          make data
+          git diff --exit-code -- data/processed/test_ids.csv data/processed/dev_ids.csv data/processed/subcatalogue_ids.csv
+          git checkout -- results/eda
+      - name: Diagnosis
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: make embedding-diagnosis
+      - name: Query difficulty tiers (about 300 new Gemini query embeddings, cached)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: make eval-tiers
+      - name: Summary page
+        if: always()
+        run: |
+          for f in results/diagnosis/*.csv results/tiers.csv; do echo "### $f"; echo '```'; cat "$f"; echo '```'; done >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Save on the branch diagnosis-results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B diagnosis-results
+          git add results/diagnosis results/tiers.csv data/llm_cache
+          git commit -m "Embedding diagnosis (run ${{ github.run_id }})"
+          git push --force origin diagnosis-results

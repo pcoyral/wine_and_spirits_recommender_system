@@ -1,7 +1,7 @@
 PYTHON ?= python
 export PYTHONPATH := src
 
-.PHONY: faithfulness-summary-v2 faithfulness-v2 faithfulness-summary data eda embed demo queries human-cards eval eval-dev refine compare-human test simulate eval-simulated xwines map-mockup app judge judge-agree xwines-cf embed-gemini gemini-subcatalogue faithfulness worked-example images photos photos-apply
+.PHONY: judge-calibrate onboarding tiers eval-tiers embedding-diagnosis metrics-table score-distribution faithfulness-summary-v2 faithfulness-v2 faithfulness-summary data eda embed demo queries human-cards eval eval-dev refine compare-human test simulate eval-simulated xwines map-mockup app judge judge-agree xwines-cf embed-gemini gemini-subcatalogue faithfulness worked-example images photos photos-apply
 
 # Definition of done for S0: `make data` gives the cleaned parquet, the
 # test/dev IDs and all EDA figures. The two steps are recipe lines, not
@@ -86,6 +86,34 @@ judge:
 
 # Agreement of your hand scores (and the second LLM's, if its file exists) with the judge
 # -> results/judge/agreement.csv
+# Rubric v2 calibration: 100 new requests judged under v1 and v2 (needs GEMINI_API_KEY) -> results/judge/calibration/
+judge-calibrate:
+	$(PYTHON) -m sensoryrec.judge_v2
+
+# Cold start by onboarding questions vs a random cold start, 50 simulated X-Wines users -> results/onboarding.csv
+onboarding:
+	$(PYTHON) -m sensoryrec.onboarding
+
+# Query difficulty tiers: seeded template queries -> data/queries/query_set_v1.csv
+tiers:
+	$(PYTHON) -m sensoryrec.tiers
+
+# Every model on the tier queries, exact target and attribute match -> results/tiers.csv
+eval-tiers:
+	$(PYTHON) -m sensoryrec.tiers --eval
+
+# Why TF-IDF beats the embeddings: truncation, normalisation, shared words, two more models -> results/diagnosis/
+embedding-diagnosis:
+	$(PYTHON) -m sensoryrec.embedding_diagnosis
+
+# One table, two blocks (Wine Enthusiast, X-Wines), best per column in green -> results/metrics_table.{csv,tex,html}
+metrics-table:
+	$(PYTHON) -m sensoryrec.metrics_table
+
+# Distribution of the judge's scores per model (mean, median, sd, share of 1-5) -> results/score_distribution.*
+score-distribution:
+	$(PYTHON) -m sensoryrec.score_distribution
+
 judge-agree:
 	$(PYTHON) -m sensoryrec.judge --agree
 

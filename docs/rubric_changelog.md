@@ -58,5 +58,6 @@ before v2 is applied.
   `results/judge/calibration/second_judge_agreement.csv`
   (`make judge-calibrate-agree`). Caveat: this annotator also wrote the
   project's code, so it is independent of Gemini but not of the project.
-- **Status: waiting for the student's approval** before v2 is applied to the
-  150-request study.
+- **Status:** approved by the student on 20 Dec 2026 and applied to the
+  150-request study (`make judge-v2`, finished 22 Dec 2026). Results:
+  `results/judge/v2/` (`v1_vs_v2.csv`, `summary.csv`, `sets.csv`, `items.csv`).

@@ -68,7 +68,41 @@ independent of Gemini but not of the project. My own hand labels follow
 seen. It was calibrated on a separate sample, v1 is kept unchanged, and both
 are reported side by side (`docs/rubric_changelog.md`).
 
-**Rubric v2 on the 150 requests:** pending; added when `make judge-v2` finishes.
+## 1b. Rubric v2 on the 150 requests
+
+The same 900 lists (150 requests × 6 models) were re-scored with rubric v2;
+all 900 answers parsed. Values come from `results/judge/v2/v1_vs_v2.csv`
+(per tier: `results/judge/v2/summary.csv`). Price fit is scored only for
+requests that state a budget, hence the smaller n.
+
+| Model | v1 relevance: mean | v1: % of 5s | v2 relevance: mean | v2: % of 5s | v2 query fit: mean | v2 price fit: mean (n) |
+|---|---|---|---|---|---|---|
+| bge-small | 2.72 | 2.67% | 3.83 | 32.67% | 3.37 | 3.39 (46) |
+| Sentence-BERT | 2.42 | 1.33% | 3.49 | 22.67% | 2.90 | 3.56 (48) |
+| Attribute | 1.78 | 2.67% | 3.25 | 32.67% | 2.35 | 3.65 (51) |
+| TF-IDF | 1.84 | 0.67% | 2.57 | 7.33% | 2.49 | 3.41 (44) |
+| Random | 1.24 | 0.00% | 1.73 | 2.67% | 1.81 | 2.96 (44) |
+| Popularity | 1.07 | 0.00% | 1.55 | 0.67% | 1.48 | 2.45 (42) |
+| All models | 1.85 | 1.22% | 2.73 | 16.44% | 2.40 | 3.26 (275) |
+
+What changes and what does not:
+
+- **The scale is used.** The share of 5s across all models rises from 1.22%
+  under v1 to 16.44% under v2, so the good models are no longer squeezed
+  into 1–2.
+- **The ranking of models holds at the top and bottom.** bge-small, then
+  Sentence-BERT, lead under both rubrics; Popularity and Random are last
+  under both. The one swap is in the middle: Attribute moves above TF-IDF
+  under v2.
+- **Query fit is stricter than relevance** for every model except Random,
+  which is the point of splitting the score: a list can be good wine for the
+  request without matching every word of it.
+- **Price fit for Attribute is two-sided:** most of its sets score either 1
+  or 5 (see the `pct_1` and `pct_5` columns). Why is not yet checked; a
+  likely cause is that its price handling either hits the budget exactly or
+  misses it entirely.
+- Gemini embeddings are not among the six models in this study, so the
+  same-provider bias the tutor asked about does not apply to this table.
 
 ## 2. Score distributions (rubric v1, 150 requests)
 

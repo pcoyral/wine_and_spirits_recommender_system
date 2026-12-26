@@ -1,0 +1,6 @@
+model,n_notes,mean_tokens,p50,p95,p99,max_tokens,limit,pct_truncated,note
+semantic,10000,58.88,57.0,87.0,104.0,188,256,0.0,
+semantic_bge,10000,58.88,57.0,87.0,104.0,188,512,0.0,
+semantic_mpnet,10000,58.88,57.0,87.0,104.0,188,384,0.0,
+semantic_bge_base,10000,58.88,57.0,87.0,104.0,188,512,0.0,
+semantic_gemini,10000,,,,,188,2048,0.0,proxy: longest count of the local tokenizers; Gemini's tokenizer is not public

@@ -1,0 +1,101 @@
+user,method,expertise,style,grape_or_region,rule,hit,type_match,grape_match
+1787313,onboarding,beginner,Red,Petit Verdot,style + grape or region,False,1.0,1.0
+1787313,random,beginner,Red,Petit Verdot,,False,0.3,0.0
+1010888,onboarding,beginner,Red,Chardonnay,style + grape or region,False,1.0,0.8
+1010888,random,beginner,Red,Chardonnay,,False,0.6,0.1
+1241342,onboarding,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
+1241342,random,intermediate,Red,Cabernet Sauvignon,,False,0.5,0.0
+1524335,onboarding,beginner,Red,Negroamaro,style + grape or region,False,1.0,0.0
+1524335,random,beginner,Red,Negroamaro,,False,0.5,0.0
+1855035,onboarding,intermediate,Red,Merlot,style + grape or region,False,1.0,0.0
+1855035,random,intermediate,Red,Merlot,,False,0.6,0.2
+1209393,onboarding,advanced,Red,Corvina,style + grape or region,False,1.0,0.0
+1209393,random,advanced,Red,Corvina,,False,0.6,0.0
+1054587,onboarding,advanced,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
+1054587,random,advanced,Red,Cabernet Sauvignon,,False,0.7,0.0
+1933907,onboarding,beginner,Red,Malbec,style + grape or region,False,1.0,0.0
+1933907,random,beginner,Red,Malbec,,False,0.7,0.1
+1158731,onboarding,beginner,White,Arinto de Bucelas,style + grape or region,False,0.0,0.0
+1158731,random,beginner,White,Arinto de Bucelas,,False,0.4,0.1
+1753760,onboarding,intermediate,Red,Touriga Nacional,style + grape or region,False,1.0,1.0
+1753760,random,intermediate,Red,Touriga Nacional,,False,0.3,0.2
+1546207,onboarding,intermediate,Red,Syrah/Shiraz,style + grape or region,False,1.0,0.0
+1546207,random,intermediate,Red,Syrah/Shiraz,,False,0.5,0.0
+1158567,onboarding,intermediate,Red,Tempranillo,style + grape or region,False,1.0,1.0
+1158567,random,intermediate,Red,Tempranillo,,False,0.5,0.2
+1653354,onboarding,beginner,Red,Alicante Bouschet,style + grape or region,False,1.0,0.0
+1653354,random,beginner,Red,Alicante Bouschet,,False,0.5,0.0
+1534258,onboarding,beginner,Red,Malbec,style + grape or region,False,1.0,0.2
+1534258,random,beginner,Red,Malbec,,False,0.5,0.0
+1332052,onboarding,advanced,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
+1332052,random,advanced,Red,Cabernet Sauvignon,,False,0.6,0.0
+1585380,onboarding,beginner,Red,Chardonnay,style + grape or region,False,0.0,0.2
+1585380,random,beginner,Red,Chardonnay,,False,0.4,0.1
+1394790,onboarding,intermediate,Red,Cabernet Franc,style + grape or region,False,1.0,0.0
+1394790,random,intermediate,Red,Cabernet Franc,,False,0.6,0.1
+1691571,onboarding,beginner,White,Chardonnay,style + grape or region,False,0.0,1.0
+1691571,random,beginner,White,Chardonnay,,False,0.1,0.2
+2009588,onboarding,beginner,Red,Grenache,style + grape or region,False,0.0,0.0
+2009588,random,beginner,Red,Grenache,,False,0.3,0.1
+1348239,onboarding,intermediate,Red,Tempranillo,style + grape or region,False,1.0,1.0
+1348239,random,intermediate,Red,Tempranillo,,False,0.6,0.0
+1211395,onboarding,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,1.0
+1211395,random,intermediate,Red,Cabernet Sauvignon,,False,0.6,0.1
+1940137,onboarding,intermediate,Red,Syrah/Shiraz,style + grape or region,False,0.0,0.0
+1940137,random,intermediate,Red,Syrah/Shiraz,,False,0.5,0.0
+1228593,onboarding,advanced,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
+1228593,random,advanced,Red,Cabernet Sauvignon,,False,0.5,0.0
+1020215,onboarding,intermediate,Red,Chardonnay,style + grape or region,False,0.0,0.4
+1020215,random,intermediate,Red,Chardonnay,,False,0.4,0.0
+1799527,onboarding,beginner,Red,Sangiovese,style + grape or region,False,1.0,0.0
+1799527,random,beginner,Red,Sangiovese,,False,0.7,0.3
+1089388,onboarding,advanced,Red,Sangiovese,style + grape or region,False,1.0,0.0
+1089388,random,advanced,Red,Sangiovese,,False,0.5,0.0
+1180022,onboarding,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
+1180022,random,intermediate,Red,Cabernet Sauvignon,,False,0.5,0.1
+1196830,onboarding,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,1.0
+1196830,random,beginner,Red,Cabernet Sauvignon,,False,0.6,0.1
+1467610,onboarding,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,1.0
+1467610,random,beginner,Red,Cabernet Sauvignon,,False,0.5,0.2
+1327442,onboarding,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
+1327442,random,intermediate,Red,Cabernet Sauvignon,,False,0.5,0.0
+1309568,onboarding,beginner,Red,Chardonnay,style + grape or region,False,1.0,0.2
+1309568,random,beginner,Red,Chardonnay,,False,0.6,0.2
+1583024,onboarding,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.8
+1583024,random,beginner,Red,Cabernet Sauvignon,,False,0.6,0.2
+1624810,onboarding,intermediate,Red,Pinot Grigio,style + grape or region,False,0.7,0.0
+1624810,random,intermediate,Red,Pinot Grigio,,False,0.6,0.3
+1552685,onboarding,intermediate,White,Chardonnay,style + grape or region,False,1.0,1.0
+1552685,random,intermediate,White,Chardonnay,,False,0.1,0.0
+1231712,onboarding,advanced,Red,Chardonnay,style + grape or region,False,1.0,0.0
+1231712,random,advanced,Red,Chardonnay,,False,0.9,0.0
+1652023,onboarding,beginner,White,Chardonnay,style + grape or region,False,0.0,0.0
+1652023,random,beginner,White,Chardonnay,,False,0.6,0.1
+1822847,onboarding,beginner,Red,Gewürztraminer,style + grape or region,False,0.0,0.0
+1822847,random,beginner,Red,Gewürztraminer,,False,0.0,0.0
+2048927,onboarding,beginner,Red,Corvina,style + grape or region,False,1.0,1.0
+2048927,random,beginner,Red,Corvina,,False,0.6,0.0
+1581838,onboarding,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
+1581838,random,intermediate,Red,Cabernet Sauvignon,,False,0.5,0.1
+1987673,onboarding,intermediate,Red,Chardonnay,style + grape or region,False,0.0,0.0
+1987673,random,intermediate,Red,Chardonnay,,False,0.6,0.0
+1207084,onboarding,intermediate,Red,Marsanne,style + grape or region,False,1.0,0.0
+1207084,random,intermediate,Red,Marsanne,,False,0.6,0.2
+1888307,onboarding,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
+1888307,random,beginner,Red,Cabernet Sauvignon,,False,0.4,0.0
+1114665,onboarding,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,1.0
+1114665,random,beginner,Red,Cabernet Sauvignon,,False,0.6,0.1
+1817770,onboarding,intermediate,Red,Pinot Noir,style + grape or region,False,1.0,0.0
+1817770,random,intermediate,Red,Pinot Noir,,False,0.8,0.0
+1418838,onboarding,beginner,Red,Carignan/Cariñena,style + grape or region,False,0.0,0.0
+1418838,random,beginner,Red,Carignan/Cariñena,,False,0.0,0.1
+1304066,onboarding,beginner,Red,Syrah/Shiraz,style + grape or region,False,0.0,0.0
+1304066,random,beginner,Red,Syrah/Shiraz,,False,0.0,0.4
+1459233,onboarding,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
+1459233,random,beginner,Red,Cabernet Sauvignon,,False,0.4,0.0
+1893839,onboarding,beginner,Red,Alicante Bouschet,style + grape or region,False,1.0,0.0
+1893839,random,beginner,Red,Alicante Bouschet,,False,0.3,0.0
+1013445,onboarding,beginner,White,Sauvignon Blanc,style + grape or region,False,1.0,1.0
+1013445,random,beginner,White,Sauvignon Blanc,,False,0.3,0.1
+1064940,onboarding,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
+1064940,random,intermediate,Red,Cabernet Sauvignon,,False,0.5,0.0

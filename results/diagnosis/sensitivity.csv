@@ -1,0 +1,9 @@
+model,n_queries,hr@10,ndcg@10
+popularity,200,0.0,0.0
+tfidf,200,0.21,0.158
+attribute,200,0.0,0.0
+semantic,200,0.03,0.0199
+semantic_bge,200,0.13,0.0812
+semantic_gemini,200,0.16,0.0992
+semantic_mpnet,200,0.035,0.0222
+semantic_bge_base,200,0.13,0.0837

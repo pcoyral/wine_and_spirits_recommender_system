@@ -21,8 +21,8 @@ perfect match on every attribute:
    v2_sets.csv and comparison.csv (per rubric score: mean, median, sd,
    share of 1-5), so the two rubrics are compared on identical sets.
 
-The 150-request study is NOT rerun under v2 until the student approves
-(DECISIONS.md, 20 Dec 2026). The judge only scores lists the models already
+`make judge-v2` applies v2 to the 150-request study (approved by the student,
+DECISIONS.md, 20 Dec 2026); `make judge-v2-price` breaks down price fit. The judge only scores lists the models already
 produced; it never ranks (CLAUDE.md rule 2).
 """
 import json

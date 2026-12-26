@@ -22,7 +22,7 @@ by one command.
 | 9. Gemini budget | Free tier was enough for everything so far | section 9 |
 
 Two points in the meeting summary did not match the data and are corrected
-here: Wine Enthusiast has **one review per wine** (by 19 critics), not one per
+here: Wine Enthusiast has **one review per wine** (19 named critics in all), not one per
 critic; and "very few items have 0 likes" holds for the held-out wines, not
 for the catalogue (section 4).
 
@@ -61,8 +61,8 @@ scores, scored 30 of the 100 sets (`results/judge/calibration/second_judge_agree
 | price fit | 6 | 83.3% | 100.0% | 0.985 | +0.17 |
 
 Caveat: this second judge also wrote the project's code, so it is
-independent of Gemini but not of the project. My own hand labels follow
-(planned before this meeting).
+independent of Gemini but not of the project. My own hand labels are still
+to come (planned before 14 January).
 
 **Disclosure for the thesis.** v2 was written after the v1 results had been
 seen. It was calibrated on a separate sample, v1 is kept unchanged, and both
@@ -89,8 +89,8 @@ always follow this rule; see below).
 What changes and what does not:
 
 - **The scale is used.** The share of 5s across all models rises from 1.22%
-  under v1 to 16.44% under v2, so the good models are no longer squeezed
-  into 1–2.
+  under v1 to 16.44% under v2, and the share of 1s and 2s falls from 77.0%
+  to 46.8%.
 - **The ranking of models holds at the top and bottom.** bge-small, then
   Sentence-BERT, lead under both rubrics; Popularity and Random are last
   under both. The one swap is in the middle: Attribute moves above TF-IDF
@@ -176,7 +176,8 @@ attribute vectors (X-Wines), one yardstick per block.
 Full text in `docs/datasets.md`. In short:
 
 - **Wine Enthusiast** (the catalogue): 119,954 wines after cleaning, **one
-  review per wine** by one of 19 critics, with a rich tasting note. No two
+  review per wine**, with a rich tasting note (19 named critics; 20.77% of
+  reviews name none). No two
   "users" rate the same wine, so collaborative filtering cannot run on it;
   this is why SensoryRec is content-based (`results/eda/summary.csv`).
 - **X-Wines** (CC0, consumer ratings): 100,646 wines, 21,013,536 ratings by
@@ -191,21 +192,26 @@ Full text in `docs/datasets.md`. In short:
 
 ## 5. Explaining the results before claiming them
 
-**Popularity bias on X-Wines** (your hypothesis): the collaborative models
-score by recommending popular wines, and most held-out wines are popular
-(`results/xwines_cf/summary.csv`, top 10):
+**Popularity bias on X-Wines** (your hypothesis): it holds for PureSVD, not
+for item-kNN. PureSVD mostly recommends very popular wines, and 224 of its 227
+hits are wines with 100+ likes, although only 1,900 of the 10,000 held-out
+wines are that popular (`results/xwines_cf/summary.csv` and
+`by_item_group.csv`, top 10):
 
 | | HR@10 | Avg likes of recommended wines | From the 100 most-liked |
 |---|---|---|---|
 | Popularity | 1.18% | 710 | 100.0% |
 | PureSVD | 2.27% | 320 | 72.4% |
+| Item-kNN | 0.72% | 22 | 3.1% |
 | Hybrid | 2.41% | 237 | 47.8% |
 | Content | 0.75% | 57 | 6.0% |
 
-Content is low on accuracy because it does not follow popularity, and that
-is also why it reaches the long tail. On wines nobody has liked yet, only
-content ever finds the right wine (0.31% vs 0.00% for every other model,
-the hybrid included; `results/xwines_cf/by_item_group.csv`).
+The two models that do not follow popularity, content and item-kNN, are the
+least accurate and reach the most of the long tail. On wines nobody has liked
+yet, content is the only model with a hit, but it is **one hit in 320 users**
+(0.31%; `results/xwines_cf/by_item_group.csv`). That shows content *can*
+recommend a cold wine, which the purely collaborative models cannot; it does not show that it does
+so well.
 
 **Why TF-IDF beats the embeddings** (`results/diagnosis/`, `make embedding-diagnosis`):
 
@@ -221,16 +227,20 @@ So TF-IDF's lead on the exact-wine test is word matching, not understanding.
 ## 6. The storyline
 
 The table supports it, with two corrections:
+
 - **PureSVD is the accurate one, content the broad one**: PureSVD has the
   higher HR@10 (2.27% vs 0.75%), content the higher coverage (18.37% vs
   0.66%) and long-tail share (33.91% vs 0.21%).
 - **The hybrid is the trade-off** (weight 0.7 PureSVD / 0.3 content, chosen
   on 2,000 validation users, `results/xwines_cf/hybrid_weight.csv`): it is
-  the most accurate (2.41%) while reaching 10.29% of the catalogue.
+  the most accurate (2.41%) while reaching 10.29% of the catalogue. Its lead
+  over PureSVD is small, 241 hits against 227 in 10,000 users, and has not
+  been tested for significance; the gain in coverage is the clear result.
 - Correction 1: on diversity, **item-kNN** leads, not content (coverage
   24.69%, long-tail share 89.39%), at low accuracy (0.72%).
-- Correction 2: the hybrid finds **no** cold wine; for the true cold start,
-  content alone remains the answer.
+- Correction 2: the hybrid finds **no** cold wine in its top 10. Content is
+  the only model that found one (one hit in 320), so for the true cold start
+  it is the only option here, not yet a proven one.
 
 ![HR by item group](img/fig_hr_by_item_group.png)
 
@@ -276,14 +286,19 @@ lower bound there); hard queries separate the models, and Gemini leads.
 Everything so far ran on the free tier: 10,000 note embeddings over 12 days
 in November, about 1,500 query embeddings, and the judge runs (cached,
 resumable). Embedding all ~120,000 notes would take about four months of
-free quota, or a paid key. **Decision for this meeting:** keep the
+free quota, or a paid key. **Decision for 14 January:** keep the
 10,000-wine sub-catalogue for Gemini, or pay to embed the full catalogue.
 
 ## 10. Next steps
 
-1. **Decisions today:** Gemini budget (section 9); the engine for the app
-   (Gemini is the most accurate embedding model and leads the hard tier;
-   bge-small is close behind and runs locally).
-2. Hand labels of the judge and faithfulness checks (both rubric versions).
+1. **Decisions for 14 January:**
+    - Gemini budget (section 9).
+    - The engine for the app: Gemini is the most accurate embedding model and
+      leads the hard tier; bge-small comes next and runs locally.
+    - Attribute's price filter (section 1b): should it read amounts in words,
+      and what price should "cheap" mean? This would change its results.
+    - Price scores on requests with no budget (section 1b): report them as a
+      limitation of the judge, or remove them with a fixed rule?
+2. Before 14 January: my hand labels of the judge and faithfulness checks.
 3. Group mode for two friends (S5).
 4. Thesis chapters: data, method, evaluation design, results (this report).

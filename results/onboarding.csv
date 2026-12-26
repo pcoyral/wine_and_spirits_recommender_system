@@ -1,3 +1,5 @@
-method,n_users,hr_at_k,type_match,grape_match,k
-onboarding,50,0.0,0.774,0.292,10
-random,50,0.0,0.482,0.08,10
+method,n_users,hr_at_k,type_match,grape_match,k,distinct_wines
+onboarding,50,0.0,0.774,0.292,10,210
+random,50,0.0,0.482,0.08,10,500
+popular_in_style,50,0.02,0.78,0.192,10,20
+popular_in_answers,50,0.0,0.78,0.338,10,164

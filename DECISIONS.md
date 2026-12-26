@@ -807,3 +807,11 @@ Corrections to the meeting summary, checked against the data:
   HR, the honest conclusion is that the *questions* help but the content
   *ranking* does not add accuracy; its breadth (`distinct_wines`) is then
   reported next to it.
+- **Outcome** (26 Dec 2026, GitHub run 52008695346): on the 10,000 users
+  `popular_in_answers` is better than the content profile on HR, type match
+  and grape match; `popular_in_style` is better on HR and type match, worse on
+  grape match. By the rule above, the content *ranking* does not add accuracy;
+  it shows more different wines. Whether the *questions* help beyond plain
+  popularity was not tested, so the "questions help" half of the rule's
+  wording is claimed against random only. The 50-user figures for onboarding
+  and random are unchanged.

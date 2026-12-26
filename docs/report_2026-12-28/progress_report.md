@@ -17,7 +17,7 @@ by one command.
 | 4. Intro to the two datasets | Done, with the likes distribution | `docs/datasets.md` |
 | 5. Explain before claiming | Done: popularity-bias check; why TF-IDF beats the embeddings | `results/xwines_cf/`, `results/diagnosis/` |
 | 6. Storyline: SVD / content / hybrid | Hybrid added; the storyline holds with two corrections | section 6 |
-| 7. Cold start: onboarding questionnaire | Done, on 50 simulated users | `results/onboarding.csv` |
+| 7. Cold start: onboarding questionnaire | Done, on 10,000 simulated users: beats a random start, not popular wines | section 7, `results/onboarding_large.csv` |
 | 8. Query difficulty tiers | Done: 300 template queries, lower and upper bound | `results/tiers.csv` |
 | 9. Gemini budget | Free tier was enough for everything so far | section 9 |
 
@@ -249,24 +249,36 @@ The table supports it, with two corrections:
 Three questions (expertise, preferred style, grape or region) become a
 starting profile: the mean content vector of the wines that match; expertise
 only changes how explanations are written, never the ranking
-(`src/sensoryrec/onboarding.py`). Tested on 50 simulated X-Wines users
-whose answers come from their own history, against a random cold start
-(`results/onboarding.csv`):
+(`src/sensoryrec/onboarding.py`). Tested on simulated X-Wines users whose
+answers come from their own history. The first test had 50 users and only a
+random baseline (`results/onboarding.csv`). This one uses the 10,000 users of
+section 5 and two fairer baselines (`results/onboarding_large.csv`):
 
-| Top 10 | Exact held-out wine | Same type as the held-out wine | Shares a grape |
-|---|---|---|---|
-| Onboarding | 0.0% | 77.4% | 29.2% |
-| Random | 0.0% | 48.2% | 8.0% |
+| Top 10, 10,000 users | Exact held-out wine | Same type | Shares a grape | Different wines shown |
+|---|---|---|---|---|
+| Onboarding (content profile) | 0.26% | 73.8% | 26.7% | 2,361 |
+| Most popular, matching all answers | 1.35% | 74.1% | 28.4% | 1,706 |
+| Most popular, chosen style | 1.16% | 74.1% | 16.7% | 60 |
+| Random | 0.00% | 47.2% | 7.8% | 63,488 |
 
-Three answers lift the type match from 48.2% to 77.4% and the grape match
-more than threefold, but neither method finds the exact wine. Limits:
+The rule for reading this was fixed before the run (`DECISIONS.md`, 26 Dec):
+a method is better only if the 95% interval of the paired difference excludes
+zero (`results/onboarding_comparison.csv`).
 
-- **The type match is partly built in.** A user who answers "red" is shown red
-  wines, so the score mostly reflects how often people's next liked wine is of
-  their usual type.
-- **Random is an easy baseline.** A fairer one, the most popular wines of the
-  chosen style, has not been run yet.
-- The sample is small: 50 users, 45 of whom prefer red.
+- **The content profile beats random, but not popularity.** Against the most
+  popular wines matching the same answers, its exact-hit rate is 1.09
+  points lower (95% interval 0.86 to 1.32), and it is also lower on type and
+  grape. It beats the most popular wines of the style on grape only.
+- **So ranking by the content profile does not add accuracy.** Both methods
+  have the same answers; ranking by popularity uses them better.
+- **What it adds is some breadth:** 2,361 different wines, against 1,706
+  and only 60 for the most popular of the style.
+- **How much the questions themselves help is still open.** Popular wines
+  matching all answers get 135 hits, popular wines of the style 116; that
+  difference was not tested.
+
+Limits: the type match is partly built in, since a user who answers "red" is
+shown red wines; and the answers are simulated, not given by real people.
 
 ## 8. Query difficulty tiers
 
@@ -314,5 +326,6 @@ free quota, or a paid key. **Decision for 14 January:** keep the
     - Price scores on requests with no budget (section 1b): report them as a
       limitation of the judge, or remove them with a fixed rule?
 2. Before 14 January: my hand labels of the judge and faithfulness checks.
-3. Group mode for two friends (S5).
-4. Thesis chapters: data, method, evaluation design, results (this report).
+3. Onboarding: try a mix of popularity and content profile, as in the hybrid.
+4. Group mode for two friends (S5).
+5. Thesis chapters: data, method, evaluation design, results (this report).

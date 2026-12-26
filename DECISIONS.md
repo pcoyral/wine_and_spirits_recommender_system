@@ -815,3 +815,21 @@ Corrections to the meeting summary, checked against the data:
   popularity was not tested, so the "questions help" half of the rule's
   wording is claimed against random only. The 50-user figures for onboarding
   and random are unchanged.
+
+## 2026-12-26 — Onboarding: mix of popularity and content profile
+
+- **Request** (student, 26 Dec 2026, "try the popularity and content profile
+  mix for onboarding"), after popularity beat the content profile.
+- **Method.** Only wines that match all the answers are ranked, by
+  w * popularity + (1 - w) * closeness to the profile. Popularity is
+  log(1 + likes), and both parts are stretched to 0-1. At w = 1 the mix is
+  exactly `popular_in_answers`, so the comparison isolates the profile.
+- **Weight.** Chosen from 11 values by HR@10 on 10,000 users who are in
+  neither evaluated sample; ties go to more content, as in the hybrid.
+  10,000 and not 2,000 because hits are rare here (about 1 in 100 users).
+- **How to read it, fixed before the run** (10,000 evaluated users, mix minus
+  `popular_in_answers`, 95% paired interval on HR): above zero, the profile
+  adds accuracy; below zero, it costs accuracy; including zero, no difference
+  was shown, which is not proof that they are equal. In that last case the mix
+  is preferred only if it also shows more different wines and a larger
+  long-tail share. If the chosen weight is 1, the profile adds nothing to HR.

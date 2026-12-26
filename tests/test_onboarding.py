@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 from scipy import sparse
 
-from sensoryrec.onboarding import (answers_from_history, compare_methods, evaluate_users, expertise_from_count,
-                                   matching_mask, popular_wines, profile_vector, recommend_from_profile)
+from sensoryrec.onboarding import (answers_from_history, choose_mix_weight, compare_methods, evaluate_users,
+                                   expertise_from_count, matching_mask, mixed_wines, popular_wines, profile_vector, recommend_from_profile)
 
 
 def wines():
@@ -13,6 +13,8 @@ def wines():
 
 
 V = np.array([[1.0, 0.0, 0.0], [0.8, 0.6, 0.0], [0.0, 0.0, 1.0], [0.0, 1.0, 0.0]])   # rows of length 1
+
+TAIL = np.array([True, False, False, True])
 
 
 def test_answers_from_history():
@@ -42,10 +44,11 @@ def test_profile_and_recommendation():
 def test_onboarding_beats_random_on_a_toy_user():
     users = [{"user": 1, "target": 0, "expertise": "beginner", "style": "Red", "grape_or_region": "Malbec",
               "own_likes": []}]
-    per_user, summary = evaluate_users(users, wines(), V, k=1, seed=0, like_counts=np.array([1, 5, 9, 0]))
+    per_user, summary = evaluate_users(users, wines(), V, k=1, seed=0, like_counts=np.array([1, 5, 9, 0]),
+                                       mix_weight=0.5, tail=TAIL)
     s = summary.set_index("method")
     assert s.loc["onboarding", "hr_at_k"] == 1.0 and s.loc["onboarding", "type_match"] == 1.0
-    assert set(per_user["method"]) == {"onboarding", "random", "popular_in_style", "popular_in_answers"}
+    assert set(per_user["method"]) == {"onboarding", "random", "popular_in_style", "popular_in_answers", "mix"}
     assert s.loc["popular_in_style", "hr_at_k"] == 0.0          # wine 1 is the most-liked red
     assert s.loc["popular_in_answers", "hr_at_k"] == 1.0        # wine 0 is the only red Malbec
 
@@ -59,7 +62,7 @@ def test_a_users_own_likes_do_not_count_as_popularity():
     counts = np.array([5, 5, 0, 0])
     user = {"user": 1, "target": 1, "expertise": "beginner", "style": "Red", "grape_or_region": None}
     for own, hit in [([0], 1.0), ([1], 0.0)]:       # without your own like, the other red leads
-        _, s = evaluate_users([{**user, "own_likes": own}], wines(), V, 1, 0, counts)
+        _, s = evaluate_users([{**user, "own_likes": own}], wines(), V, 1, 0, counts, 0.5, TAIL)
         assert s.set_index("method").loc["popular_in_style", "hr_at_k"] == hit
     assert counts.tolist() == [5, 5, 0, 0]           # the shared counts are not changed
 
@@ -71,3 +74,30 @@ def test_compare_methods_is_paired():
     t = compare_methods(pd.DataFrame(rows)).set_index("metric")
     assert t.loc["hit", "mean_diff"] == 0.5 and t.loc["hit", "ci_low"] < 0 < t.loc["hit", "ci_high"]
     assert t.loc["type_match", ["mean_diff", "ci_low", "ci_high"]].tolist() == [0.5, 0.5, 0.5]
+
+
+def test_mix_goes_from_the_profile_to_pure_popularity():
+    candidates = np.array([4, 7, 9])
+    likes, closeness = np.array([0, 100, 5]), np.array([0.9, 0.1, 0.8])
+    assert mixed_wines(likes, closeness, candidates, 0.0, 3) == [4, 9, 7]      # closest first
+    assert mixed_wines(likes, closeness, candidates, 1.0, 3) == [7, 9, 4]      # most liked first
+    assert mixed_wines(likes, closeness, candidates, 0.5, 1) == [9]            # good on both
+    assert mixed_wines(likes, np.ones(3), candidates, 0.0, 2) == [4, 7]        # all equal: by position
+
+
+def test_mix_at_weight_one_equals_popular_in_answers():
+    user = {"user": 1, "target": 1, "expertise": "beginner", "style": "Red", "grape_or_region": None, "own_likes": []}
+    _, s = evaluate_users([user], wines(), V, 1, 0, np.array([1, 5, 9, 0]), 1.0, TAIL)
+    s = s.set_index("method")
+    assert s.loc["mix", "hr_at_k"] == s.loc["popular_in_answers", "hr_at_k"] == 1.0
+    assert s.loc["mix", "tail_share"] == 0.0                                    # wine 1 is a head wine
+
+
+def test_mix_weight_is_the_best_hr_and_ties_prefer_content():
+    user = {"user": 1, "style": "Red", "grape_or_region": None, "own_likes": []}
+    counts = np.array([1, 5, 9, 0])
+    # the two reds are equally close to their average, so closeness ties and popularity decides
+    best, table = choose_mix_weight([{**user, "target": 1}], wines(), V, 1, counts, [0.0, 0.5, 1.0], TAIL)
+    assert table["hr_at_k"].tolist()[1:] == [1.0, 1.0] and best in (0.0, 0.5)
+    best, _ = choose_mix_weight([{**user, "target": 3}], wines(), V, 1, counts, [0.0, 0.5, 1.0], TAIL)
+    assert best == 0.0                                                          # no weight hits: most content

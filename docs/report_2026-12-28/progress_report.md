@@ -259,14 +259,22 @@ whose answers come from their own history, against a random cold start
 | Random | 0.0% | 48.2% | 8.0% |
 
 Three answers lift the type match from 48.2% to 77.4% and the grape match
-more than threefold. Limits: 50 users; 45 of them prefer red.
+more than threefold, but neither method finds the exact wine. Limits:
+
+- **The type match is partly built in.** A user who answers "red" is shown red
+  wines, so the score mostly reflects how often people's next liked wine is of
+  their usual type.
+- **Random is an easy baseline.** A fairer one, the most popular wines of the
+  chosen style, has not been run yet.
+- The sample is small: 50 users, 45 of whom prefer red.
 
 ## 8. Query difficulty tiers
 
 300 template queries, 100 per tier, seeded, targets from the held-out test
 wines, none sharing 4 consecutive words with its note
 (`data/queries/query_set_v1.csv`). Lower bound = the exact target in the
-top 10; upper bound = any wine matching what the query states
+top 10; upper bound = any wine matching the colour, flavour, grape or region
+the query states
 (`results/tiers.csv`, sub-catalogue, top 10):
 
 | | Easy exact | Easy match | Medium exact | Medium match | Hard exact | Hard match |
@@ -280,6 +288,12 @@ top 10; upper bound = any wine matching what the query states
 
 Easy queries have many right answers (the exact target is a meaningless
 lower bound there); hard queries separate the models, and Gemini leads.
+
+Two things the match does not check, for any model: the occasion in easy
+queries, which the data does not hold, so an easy match only means the right
+colour; and the country in the 19 of 100 hard queries that name a grape and a
+country, where only the grape is checked. The upper bound is therefore
+slightly generous.
 
 ## 9. Gemini budget
 

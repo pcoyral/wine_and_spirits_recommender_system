@@ -3,8 +3,9 @@ import pandas as pd
 import pytest
 from scipy import sparse
 
-from sensoryrec.xwines_cf import (Content, ItemKNN, Popularity, PureSVD, evaluate, group_of, head_items, read_sampled,
-                                  latest_per_pair, leave_last_out, like_matrix, sample_users, top_k, wine_text)
+from sensoryrec.xwines_cf import (Content, Hybrid, ItemKNN, Popularity, PureSVD, evaluate, group_of, head_items,
+                                  ild_sparse, latest_per_pair, leave_last_out, like_matrix, likes_distribution,
+                                  read_sampled, sample_users, scale_rows, top_k, validation_split, wine_text)
 
 
 def ratings():
@@ -90,12 +91,19 @@ def test_evaluate_end_to_end():
     rated = X.copy()
     targets = {0: 2, 3: 0}                 # user 0 should find wine 2, user 3 wine 0
     like_counts = np.asarray(X.sum(axis=0)).ravel()
+    yardstick = sparse.identity(X.shape[1], format="csr")      # every wine orthogonal: ILD = 1
     summary, per_user = evaluate([Popularity().fit(X)], X, rated, targets, np.array([2, 2, 2, 1]),
-                                 like_counts, head={1}, k_values=[1, 2])
+                                 like_counts, head={1}, k_values=[1, 2], yardstick=yardstick)
     s = summary.set_index("k")
     # popularity after removing rated wines: user 0 -> [2 or 3 (tie, by position) ...] = [2, 3]; user 3 -> [1, 0]
     assert s.loc[1, "hr"] == 0.5 and s.loc[2, "hr"] == 1.0
     assert set(per_user["item_group"]) <= {"1-9", "0 likes (cold)"}
+    # user 0 -> [2, 3], user 3 -> [1, 0]: no shared wine -> personalization 1; 4 distinct wines
+    assert s.loc[2, "personalization"] == 1.0 and s.loc[2, "distinct_wines"] == 4
+    assert s.loc[2, "ild"] == pytest.approx(1.0)
+    expected = np.mean([like_counts[i] for i in (2, 3, 1, 0)])
+    assert s.loc[2, "avg_likes_recommended"] == pytest.approx(expected)
+    assert s.loc[2, "pct_from_top100"] == 100.0             # fewer than 100 wines: all are in the top 100
 
 
 def test_read_sampled_matches_the_in_memory_version(tmp_path):
@@ -106,3 +114,35 @@ def test_read_sampled_matches_the_in_memory_version(tmp_path):
     pd.testing.assert_frame_equal(a.sort_values(["UserID", "WineID"]).reset_index(drop=True),
                                   b.sort_values(["UserID", "WineID"]).reset_index(drop=True),
                                   check_dtype=False)   # the file reader uses int32
+
+
+def test_scale_rows_and_hybrid_endpoints():
+    assert scale_rows(np.array([[1.0, 3.0, 2.0], [5.0, 5.0, 5.0]])).tolist() == [[0.0, 1.0, 0.5], [0.0, 0.0, 0.0]]
+
+    class Fixed:
+        def __init__(self, m):
+            self.m = np.array(m, dtype=float)
+
+        def scores(self, X, users):
+            return self.m[users]
+    cf, ct = Fixed([[3, 1, 2]]), Fixed([[0, 1, 2]])
+    assert Hybrid(cf, ct, 1.0).scores(None, [0]).tolist() == [[1.0, 0.0, 0.5]]     # w = 1: PureSVD only
+    assert Hybrid(cf, ct, 0.0).scores(None, [0]).tolist() == [[0.0, 0.5, 1.0]]     # w = 0: content only
+    assert Hybrid(cf, ct, 0.5).scores(None, [0]).tolist() == [[0.5, 0.25, 0.75]]
+
+
+def test_ild_sparse_and_likes_distribution():
+    V = sparse.csr_matrix(np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 0.0]]))
+    assert ild_sparse([[0, 1], [0, 2]], V) == pytest.approx(0.5)       # same cases as metrics.intra_list_diversity
+    t = likes_distribution(np.array([0, 0, 5, 50, 500])).set_index("likes")
+    assert t["n_wines"].tolist() == [2, 1, 1, 1] and t.loc["0 likes (cold)", "pct_wines"] == 40.0
+
+
+def test_validation_split_never_touches_evaluated_users():
+    train = pd.DataFrame({"u": [0, 0, 1, 1, 2, 2], "i": [0, 1, 0, 2, 1, 2], "Rating": [5.0, 5, 5, 5, 5, 2],
+                          "Date": ["2020-01-01", "2021-01-01"] * 3})
+    train["UserID"], train["WineID"] = train["u"], train["i"]
+    reduced, val = validation_split(train, eval_users={0}, like_threshold=4.0, n_val=10, seed=0)
+    assert set(val["u"]) == {1}                     # user 0 is evaluated; user 2's last rating is not a like
+    assert len(reduced) == 5 and not ((reduced["u"] == 1) & (reduced["i"] == 2)).any()
+    assert len(reduced[reduced["u"] == 0]) == 2     # the evaluated user keeps all training ratings

@@ -741,3 +741,36 @@ recommended:
   difference should count is the student's call; if the student overrides
   the rule, switching means pointing `app/chat.py` and the worked example at
   `prompt_v2` and rerunning `make worked-example`.
+
+## 2026-12-20 — Plan after the supervisor meeting of 30 Nov 2026
+
+Student's answers (20 Dec 2026) to the four open points of the meeting summary:
+
+- **"Pure SBD" = PureSVD**, the collaborative model on X-Wines. **A hybrid is
+  added** (scope change): a weighted blend of the PureSVD and content scores
+  on X-Wines, the weight chosen on a validation split of the training users,
+  never on the evaluated users.
+- **One unified metrics table in two blocks with the same columns**: a Wine
+  Enthusiast block (Popularity, TF-IDF, Attribute, Sentence-BERT, bge-small,
+  Gemini) and an X-Wines block (Popularity, item-kNN, PureSVD, content,
+  hybrid). The best value is highlighted within a block, never across blocks:
+  the two datasets answer different tasks (text request vs rating history).
+- **Query difficulty tiers** (easy: occasion or category; medium: one sensory
+  descriptor; hard: region or grape) are a separate, seeded, template-generated
+  benchmark `query_set_v1`, **exempt from CLAUDE.md rule 5 for the hard tier
+  only**; the casual test queries and their vocabulary check are unchanged.
+- **Personalization** = 1 − the mean overlap between pairs of users' top-10
+  lists (share of shared wines; Zhou et al. 2010), on a seeded sample of pairs.
+- **Onboarding questionnaire for the cold start** (the student's proposal of
+  30 Nov, endorsed by the supervisor): moves into scope, evaluated on
+  simulated users against a random cold start.
+
+Corrections to the meeting summary, checked against the data:
+- Wine Enthusiast has one review **per wine** (by 19 named critics), not one
+  per critic; that is why CF cannot run on it.
+- "Very few items have 0 likes" holds for the **held-out target wines** of
+  the CF test (`results/xwines_cf/by_item_group.csv`), not for the catalogue:
+  32,306 of 100,646 X-Wines wines have no like in training
+  (`results/xwines_cf/data_summary.csv`).
+- The 512-token limit is model-specific; the real limits of the models used
+  are checked in the TF-IDF-vs-embeddings diagnosis, not assumed.

@@ -1,0 +1,21 @@
+% needs \usepackage[table]{xcolor}
+\begin{tabular}{lrrrrrrrr}
+\hline
+Model & HR@10 & NDCG@10 & ILD & Distinct wines & Coverage & Gini & Personalization & Long-tail share \\
+\hline
+\multicolumn{9}{l}{\textit{Wine Enthusiast (200 test requests, 10,000-wine sub-catalogue)}} \\
+Popularity & 0.00\% & 0.00\% & 0.490 & 10 & 0.10\% & 0.999 & 0.000 & 0.00\% \\
+TF-IDF & \cellcolor{green!25}21.00\% & \cellcolor{green!25}15.80\% & 0.441 & 748 & 7.48\% & 0.965 & 0.954 & \cellcolor{green!25}44.65\% \\
+Attribute & 0.00\% & 0.00\% & \cellcolor{green!25}0.499 & 31 & 0.31\% & 0.998 & 0.477 & 16.20\% \\
+Sentence-BERT & 3.00\% & 1.99\% & 0.261 & 516 & 5.16\% & 0.978 & 0.940 & 44.15\% \\
+bge-small & 13.00\% & 8.12\% & 0.321 & 714 & 7.14\% & 0.964 & 0.963 & 38.45\% \\
+Gemini embeddings & 16.00\% & 9.92\% & 0.399 & \cellcolor{green!25}804 & \cellcolor{green!25}8.04\% & \cellcolor{green!25}0.955 & \cellcolor{green!25}0.980 & 43.05\% \\
+\hline
+\multicolumn{9}{l}{\textit{X-Wines (10,000 users, one held-out liked wine)}} \\
+Popularity & 1.18\% & 0.55\% & 0.805 & 18 & 0.02\% & 1.000 & 0.032 & 0.00\% \\
+Item-kNN & 0.72\% & 0.38\% & \cellcolor{green!25}0.845 & \cellcolor{green!25}24,852 & \cellcolor{green!25}24.69\% & \cellcolor{green!25}0.901 & \cellcolor{green!25}0.997 & \cellcolor{green!25}89.39\% \\
+PureSVD & 2.27\% & 1.11\% & 0.745 & 662 & 0.66\% & 0.999 & 0.922 & 0.21\% \\
+Content (attributes) & 0.75\% & 0.35\% & 0.077 & 18,490 & 18.37\% & 0.943 & 0.993 & 33.91\% \\
+Hybrid & \cellcolor{green!25}2.41\% & \cellcolor{green!25}1.22\% & 0.467 & 10,355 & 10.29\% & 0.985 & 0.962 & 5.98\% \\
+\hline
+\end{tabular}

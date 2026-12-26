@@ -77,6 +77,9 @@ def beyond_accuracy(recs, ctx):
     row["gini_winery"] = metrics.recommendation_gini(winery_recs, ctx["all_wineries"])
     row["novelty"] = metrics.novelty(recs, ctx["popularity"])
     row["ild"] = metrics.intra_list_diversity(recs, ctx["vectors"])
+    row["distinct_wines"] = len({i for rec in recs for i in rec})
+    # seeded pair sample (seed 42); undefined for a group with a single list
+    row["personalization"] = metrics.personalization(recs) if len(recs) >= 2 else float("nan")
     return row
 
 

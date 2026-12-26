@@ -9,7 +9,7 @@ Conventions
 Accuracy:      hit_rate_at_k, ndcg_at_k
 Long tail:     catalogue_coverage, category_coverage, tail_share,
                recommendation_gini, novelty
-Diversity:     intra_list_diversity
+Diversity:     intra_list_diversity, personalization
 
 When there is nothing to measure (no queries, no recommendations, no pairs),
 a metric raises ValueError instead of returning nan, so an empty result can
@@ -137,3 +137,26 @@ def intra_list_diversity(recs, vectors):
     if not values:
         raise ValueError("no list has 2 or more wines, so there are no pairs to compare")
     return float(np.mean(values))
+
+
+def personalization(recs, n_pairs=20000, seed=42):
+    """How different the lists of different users (or queries) are:
+    1 - the mean overlap between two lists, where overlap = shared wines / k
+    (Zhou et al. 2010). 0 = everyone gets the same list; 1 = no two lists
+    share a wine. With many lists, a seeded random sample of `n_pairs`
+    distinct pairs is used instead of every pair.
+    """
+    lists = [set(rec) for rec in recs if len(rec) > 0]
+    if len(lists) < 2:
+        raise ValueError("need at least 2 non-empty lists to form pairs")
+    k = max(len(rec) for rec in lists)
+    n = len(lists)
+    if n * (n - 1) // 2 <= n_pairs:
+        pairs = [(i, j) for i in range(n) for j in range(i + 1, n)]
+    else:
+        rng = np.random.default_rng(seed)
+        i = rng.integers(0, n, size=n_pairs)
+        j = (i + rng.integers(1, n, size=n_pairs)) % n           # never the same list twice
+        pairs = zip(i.tolist(), j.tolist())
+    overlaps = [len(lists[a] & lists[b]) / k for a, b in pairs]
+    return float(1 - np.mean(overlaps))

@@ -25,15 +25,22 @@ Models (all trained on the training ratings only)
 - content:     TF-IDF of each wine's attributes (type, grapes, food pairings,
                body, acidity, country, region); a user is the mean of the
                wines they liked; cosine similarity. Uses no other user.
+- hybrid:      w * PureSVD + (1 - w) * content, each score scaled to [0, 1]
+               per user; w chosen on validation users, never on the evaluated
+               users (DECISIONS.md, 20 Dec 2026).
 
 Metrics at each k: HR, NDCG (one target per user), catalogue coverage,
-long-tail share, novelty, Gini. Long tail on X-Wines = wines outside the
+distinct wines, long-tail share, novelty, Gini, personalization, ILD (on the
+content model's attribute vectors, one yardstick for every model), and the
+popularity-bias diagnostic of 30 Nov: average training likes of the
+recommended wines and the share drawn from the 100 most-liked wines. Long tail on X-Wines = wines outside the
 "head" that holds 80% of training likes (Pareto split; DECISIONS.md).
 Cold-start view: the same metrics per group of users (training ratings) and
 per group of target wines (training likes; 0 = a wine nobody liked yet).
 
 Outputs (results/xwines_cf/): summary.csv, by_user_group.csv,
-by_item_group.csv, data_summary.csv, fig_hr_by_item_group.png
+by_item_group.csv, data_summary.csv, likes_distribution.csv,
+hybrid_weight.csv, fig_hr_by_item_group.png
 """
 import ast
 import logging
@@ -175,6 +182,30 @@ class Content:
         return np.asarray((profiles @ self.V.T).todense())
 
 
+def scale_rows(s):
+    """Scale each row to [0, 1] (min-max per user), so two models' scores
+    can be added; a constant row becomes all zeros."""
+    s = np.asarray(s, dtype=np.float64)
+    lo, hi = s.min(axis=1, keepdims=True), s.max(axis=1, keepdims=True)
+    return (s - lo) / np.where(hi > lo, hi - lo, 1.0)
+
+
+class Hybrid:
+    """w * scaled PureSVD score + (1 - w) * scaled content score. Uses two
+    models that are already fitted; w = 1 is PureSVD, w = 0 is content."""
+    name = "hybrid"
+
+    def __init__(self, cf, content, weight):
+        self.cf, self.content, self.weight = cf, content, weight
+
+    def fit(self, X, item_text=None):
+        return self                      # the two parts are fitted separately
+
+    def scores(self, X, users):
+        return (self.weight * scale_rows(self.cf.scores(X, users))
+                + (1 - self.weight) * scale_rows(self.content.scores(X, users)))
+
+
 def wine_text(wines):
     """One "document" per wine from its X-Wines attributes; multi-word values
     become single tokens (e.g. Full-bodied -> body=full-bodied)."""
@@ -211,15 +242,33 @@ def group_of(value, edges, labels):
     return labels[-1]
 
 
+def ild_sparse(recs, V):
+    """Intra-list diversity with the rows of a sparse, L2-normalised matrix V
+    (wine position -> attribute vector): 1 - mean cosine over the pairs of a
+    list, averaged over lists (same definition as metrics.intra_list_diversity).
+    Undefined (nan) when every list has a single wine, e.g. at k = 1."""
+    values = []
+    for rec in recs:
+        n = len(rec)
+        if n < 2:
+            continue
+        sims = (V[rec] @ V[rec].T).toarray()
+        values.append(1 - (sims.sum() - np.trace(sims)) / (n * (n - 1)))
+    return float(np.mean(values)) if values else float("nan")     # top-1 lists have no pairs
+
+
 USER_EDGES, USER_LABELS = [9, 29, np.inf], ["4-9 ratings", "10-29", "30+"]
 ITEM_EDGES, ITEM_LABELS = [0, 9, 99, np.inf], ["0 likes (cold)", "1-9", "10-99", "100+"]
 
 
-def evaluate(models, X, rated, targets, user_train_counts, like_counts, head, k_values, batch=200):
+def evaluate(models, X, rated, targets, user_train_counts, like_counts, head, k_values, yardstick,
+             seed=42, batch=200):
     """Run every model for every evaluated user. targets: user row -> target
-    wine position. Returns (summary, per-user rows)."""
+    wine position; yardstick: the L2-normalised attribute vectors for ILD.
+    Returns (summary, per-user rows)."""
     users = np.array(sorted(targets))
     n_items = X.shape[1]
+    top100 = set(np.argsort(-like_counts, kind="stable")[:100].tolist())
     p = (like_counts + 1) / (like_counts.sum() + n_items)        # add-one popularity share, for novelty
     p_map = dict(enumerate(p))
     rows, summary = [], []
@@ -238,7 +287,12 @@ def evaluate(models, X, rated, targets, user_train_counts, like_counts, head, k_
                             "coverage": metrics.catalogue_coverage(rk, n_items),
                             "tail_share": metrics.tail_share(rk, set(range(n_items)) - head),
                             "novelty": metrics.novelty(rk, p_map),
-                            "gini": metrics.recommendation_gini(rk, range(n_items))})
+                            "gini": metrics.recommendation_gini(rk, range(n_items)),
+                            "distinct_wines": len({i for r in rk for i in r}),
+                            "personalization": metrics.personalization(rk, seed=seed),
+                            "ild": ild_sparse(rk, yardstick),
+                            "avg_likes_recommended": float(np.mean([like_counts[i] for r in rk for i in r])),
+                            "pct_from_top100": float(np.mean([i in top100 for r in rk for i in r]) * 100)})
             for u, t, r, h in zip(users, tgt, rk, hits):
                 rows.append({"model": model.name, "k": k, "user": u, "hit": h,
                              "ndcg": 1 / np.log2(r.index(t) + 2) if h else 0.0,
@@ -270,6 +324,51 @@ def plot_by_item_group(table, k, path):
     fig.tight_layout()
     fig.savefig(path, dpi=200)
     plt.close(fig)
+
+
+def likes_distribution(like_counts):
+    """How many wines have 0, 1-9, 10-99 and 100+ likes in training."""
+    groups = pd.Series([group_of(c, ITEM_EDGES, ITEM_LABELS) for c in like_counts])
+    t = groups.value_counts().reindex(ITEM_LABELS, fill_value=0).rename_axis("likes").reset_index(name="n_wines")
+    t["pct_wines"] = t["n_wines"] / len(like_counts) * 100
+    return t
+
+
+def validation_split(train, eval_users, like_threshold, n_val, seed):
+    """(reduced training ratings, validation rows): among the sampled users
+    who are NOT evaluated, each one's last training rating is held out if it
+    is liked (at most n_val users, seeded); the evaluated users are untouched."""
+    others = train[~train["u"].isin(eval_users)]
+    _, val = leave_last_out(others)
+    val = val[val["Rating"] >= like_threshold]
+    if len(val) > n_val:
+        val = val.sample(n=n_val, random_state=seed)
+    held = set(zip(val["u"], val["i"]))
+    keep = [(u, i) not in held for u, i in zip(train["u"], train["i"])]
+    return train[keep].reset_index(drop=True), val.reset_index(drop=True)
+
+
+def choose_hybrid_weight(train, eval_users, content, c, n_users, n_items, seed, k=10, batch=200):
+    """Pick the hybrid weight on validation users, never on the evaluated
+    ones: PureSVD is refitted without the validation ratings and every weight
+    in the grid is scored by HR@k. Ties go to the smaller weight.
+    Returns (best weight, table of HR per weight)."""
+    reduced, val = validation_split(train, eval_users, c["like_threshold"], c["n_val_users"], seed)
+    X_v = like_matrix(reduced, c["like_threshold"], n_users, n_items)
+    rated_v = sparse.csr_matrix((np.ones(len(reduced)), (reduced["u"], reduced["i"])), shape=(n_users, n_items))
+    svd = PureSVD(c["n_factors"], seed).fit(X_v)
+    users, targets = val["u"].to_numpy(), val["i"].to_numpy()
+    hits = {w: 0 for w in c["hybrid_weights"]}
+    for start in range(0, len(users), batch):
+        b, t = users[start:start + batch], targets[start:start + batch]
+        s_cf, s_ct = scale_rows(svd.scores(X_v, b)), scale_rows(content.scores(X_v, b))
+        for w in hits:
+            top = top_k(w * s_cf + (1 - w) * s_ct, rated_v[b], k)
+            hits[w] += int(sum(tt in row for tt, row in zip(t, top.tolist())))
+    table = pd.DataFrame({"weight": list(hits), "hr_at_k": [h / len(users) for h in hits.values()],
+                          "k": k, "n_val_users": len(users)})
+    best = table.sort_values(["hr_at_k", "weight"], ascending=[False, True]).iloc[0]["weight"]
+    return float(best), table
 
 
 def main():
@@ -307,12 +406,18 @@ def main():
                   ("head_wines", len(head)), ("wines_never_liked_in_train", int((like_counts == 0).sum()))],
                  columns=["metric", "value"]).to_csv(out / "data_summary.csv", index=False)
 
+    likes_distribution(like_counts).round(2).to_csv(out / "likes_distribution.csv", index=False)
     models = [Popularity(), ItemKNN(), PureSVD(c["n_factors"], cfg["seed"]), Content()]
     text = wine_text(wines)
     for m in models:
         log.info("fitting %s", m.name)
         m.fit(X, text)
-    summary, per_user = evaluate(models, X, rated, targets, user_train_counts, like_counts, head, c["k_values"])
+    weight, weights = choose_hybrid_weight(train, set(targets), models[3], c, n_users, n_items, cfg["seed"])
+    weights.round(4).to_csv(out / "hybrid_weight.csv", index=False)
+    log.info("hybrid weight chosen on validation users: %s", weight)
+    models.append(Hybrid(models[2], models[3], weight))
+    summary, per_user = evaluate(models, X, rated, targets, user_train_counts, like_counts, head, c["k_values"],
+                                 models[3].V, cfg["seed"])
     summary.round(4).to_csv(out / "summary.csv", index=False)
     by_group(per_user, "user_group", USER_LABELS).round(4).to_csv(out / "by_user_group.csv", index=False)
     items = by_group(per_user, "item_group", ITEM_LABELS)

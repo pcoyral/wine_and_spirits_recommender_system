@@ -61,3 +61,7 @@ before v2 is applied.
 - **Status:** approved by the student on 20 Dec 2026 and applied to the
   150-request study (`make judge-v2`, finished 22 Dec 2026). Results:
   `results/judge/v2/` (`v1_vs_v2.csv`, `summary.csv`, `sets.csv`, `items.csv`).
+- **Hand labels:** the student scores the same 30 sets as the second judge,
+  blind, in `data/judge_v2_hand_labels.xlsx` (`make hand-sheet`); agreement
+  goes to `results/judge/calibration/hand_agreement.csv` (`make hand-agree`).
+  Not scored yet.

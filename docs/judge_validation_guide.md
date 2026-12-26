@@ -1,4 +1,33 @@
-# How to score the 30 judge validation cases
+# Hand labels for the LLM judge
+
+There are two sheets. **Do rubric v2 first**: it is the rubric the results now
+rest on.
+
+| Sheet | Rubric | Compare with |
+|---|---|---|
+| `data/judge_v2_hand_labels.xlsx` | v2: relevance, query fit, price fit | `make hand-agree` |
+| `data/judge_validation_filled.csv` | v1: one score | `make judge-agree` |
+
+## Rubric v2: `data/judge_v2_hand_labels.xlsx`
+
+30 requests, each with 5 wines. Fill the three yellow cells per case, for the
+five wines together. The rubric and the steps are on the second tab, and a
+reminder appears when you select a yellow cell. Choose `n/a` for price fit when
+the request states no budget.
+
+- The 30 sets are the ones the second judge scored, 5 from each of the five
+  models and the random baseline, so three scorers can be compared on the same
+  sets. They come from the calibration sample, not from the 150 requests.
+- The sheet is blind. Before you finish, do not open
+  `data/judge_v2_second_judge.csv` or anything in `results/judge/`.
+- `make hand-agree` writes `results/judge/calibration/hand_agreement.csv`:
+  you vs the LLM judge, you vs the second judge, and the second judge vs the
+  LLM judge. It works on a partly filled sheet and reports half-filled cases.
+- `make hand-sheet` rebuilds the empty sheet; it refuses to overwrite scores.
+
+---
+
+# Rubric v1: how to score the 30 judge validation cases
 
 The LLM judge (Gemini, `gemini-3.1-flash-lite`, temperature 0) gave every
 recommended set a relevance score from 1 to 5 (`results/judge/sets.csv`).

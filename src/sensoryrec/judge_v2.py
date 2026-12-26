@@ -27,6 +27,7 @@ produced; it never ranks (CLAUDE.md rule 2).
 """
 import json
 import logging
+import re
 
 import numpy as np
 import pandas as pd
@@ -191,6 +192,59 @@ def full_main():
         raise SystemExit("some answers were unusable (quota or format): run again tomorrow; answers so far are cached")
 
 
+# How a request states its budget, for the price-fit breakdown. Checked in
+# this order; "digits" is what the Attribute model's price parser can read.
+BUDGET_KINDS = ["digits", "words", "cheap", "no_limit", "none"]
+NUMBER_WORDS = re.compile(r"\b(ten|fifteen|twenty|thirty|forty|fifty|sixty|hundred)\b")
+NO_LIMIT = re.compile(r"price (doesn't|does not|is not|isn't|is no)|no object|not an issue")
+
+
+def budget_kind(query):
+    """digits: an amount the Attribute parser reads; words: an amount written
+    in words; cheap: the word "cheap" with no amount; no_limit: "price
+    doesn't matter"; none: no budget at all."""
+    from sensoryrec.recommenders.attribute import parse_price
+    text = query.lower()
+    if parse_price(query) != (None, None):
+        return "digits"
+    if NUMBER_WORDS.search(text):
+        return "words"
+    if "cheap" in text:
+        return "cheap"
+    if NO_LIMIT.search(text):
+        return "no_limit"
+    return "none"
+
+
+def price_fit_by_budget(sets, sample):
+    """Per model and kind of budget: requests, how many sets got a price score
+    (rubric v2 asks for null when no budget is stated), its mean and the share
+    of each score 1-5 among the scored sets."""
+    kinds = sample.set_index("query_id")["query"].map(budget_kind)
+    df = sets.assign(budget=sets["query_id"].map(kinds))
+    rows = []
+    for (model, kind), g in df.groupby(["model", "budget"]):
+        scored = g["price_fit"].dropna()
+        row = {"model": model, "budget": kind, "n_sets": len(g), "n_scored": len(scored),
+               "mean": scored.mean() if len(scored) else np.nan}
+        for v in range(1, 6):
+            row[f"pct_{v}"] = 100 * (scored == v).mean() if len(scored) else np.nan
+        rows.append(row)
+    out = pd.DataFrame(rows)
+    out["budget"] = pd.Categorical(out["budget"], BUDGET_KINDS, ordered=True)
+    return out.sort_values(["model", "budget"]).reset_index(drop=True)
+
+
+def price_main():
+    """`make judge-v2-price`: the price-fit breakdown by kind of budget, from
+    the cached rubric v2 results (no API calls)."""
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    out = repo_path(load_config()["judge"]["out_dir"])
+    table = price_fit_by_budget(pd.read_csv(out / "v2" / "sets.csv"), pd.read_csv(out / "sample.csv"))
+    table.round(3).to_csv(out / "v2" / "price_fit_by_budget.csv", index=False)
+    log.info("\n%s", table.round(2).to_string(index=False))
+
+
 def second_judge_agreement(second, key, v2_sets):
     """Agreement of a second judge (another model family) with Gemini, per
     v2 dimension, on the cases both scored (price: where both gave a score).
@@ -264,6 +318,8 @@ if __name__ == "__main__":
     import sys
     if "--agree" in sys.argv:
         agree_main()
+    elif "--price" in sys.argv:
+        price_main()
     elif "--full" in sys.argv:
         full_main()
     else:

@@ -72,8 +72,9 @@ are reported side by side (`docs/rubric_changelog.md`).
 
 The same 900 lists (150 requests × 6 models) were re-scored with rubric v2;
 all 900 answers parsed. Values come from `results/judge/v2/v1_vs_v2.csv`
-(per tier: `results/judge/v2/summary.csv`). Price fit is scored only for
-requests that state a budget, hence the smaller n.
+(per tier: `results/judge/v2/summary.csv`). Price fit should be scored only
+for requests that state a budget, hence the smaller n (the judge did not
+always follow this rule; see below).
 
 | Model | v1 relevance: mean | v1: % of 5s | v2 relevance: mean | v2: % of 5s | v2 query fit: mean | v2 price fit: mean (n) |
 |---|---|---|---|---|---|---|
@@ -97,12 +98,36 @@ What changes and what does not:
 - **Query fit is stricter than relevance** for every model except Random,
   which is the point of splitting the score: a list can be good wine for the
   request without matching every word of it.
-- **Price fit for Attribute is two-sided:** most of its sets score either 1
-  or 5 (see the `pct_1` and `pct_5` columns). Why is not yet checked; a
-  likely cause is that its price handling either hits the budget exactly or
-  misses it entirely.
+- **Price fit for Attribute is two-sided:** almost all its scored sets get
+  either 1 or 5. The breakdown below explains why.
 - Gemini embeddings are not among the six models in this study, so the
   same-provider bias the tutor asked about does not apply to this table.
+
+### Why Attribute's price fit is 1 or 5
+
+Attribute's sets, by how the request states its budget
+(`results/judge/v2/price_fit_by_budget.csv`, `make judge-v2-price`):
+
+| How the request states its budget | Sets | Given a price score | Mean price fit | % of 1s | % of 5s |
+|---|---|---|---|---|---|
+| Amount in digits ("under 15 euros") | 32 | 32 | 5.00 | 0.00% | 100.00% |
+| Amount in words ("between twenty and forty") | 4 | 4 | 1.50 | 75.00% | 0.00% |
+| "Cheap", no amount | 5 | 5 | 1.00 | 100.00% | 0.00% |
+| "Price doesn't matter" | 11 | 1 | 4.00 | 0.00% | 0.00% |
+| No budget stated | 98 | 9 | 1.22 | 88.89% | 0.00% |
+
+- **The 5s: the price filter works.** Attribute reads amounts written in
+  digits and puts the wines inside that range first.
+- **1s on "cheap" or amounts in words: the filter is not used.** The parser
+  reads neither, so no price wish is applied. Ties are then broken by critic
+  points, which favours highly rated and often expensive wines.
+- **1s with no budget stated: the judge broke its own rule.** Rubric v2 asks
+  for no price score in this case. The judge gave one to 12 of the 588 sets
+  without a budget, and 9 of those 12 are Attribute's.
+
+So part of the low price scores is a real weakness of Attribute, and part is a
+judge error. The mean price fit in the table above includes both and should not
+be used to rank the models. Neither the parser nor the scores have been changed.
 
 ## 2. Score distributions (rubric v1, 150 requests)
 

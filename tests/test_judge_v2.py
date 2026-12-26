@@ -78,3 +78,22 @@ def test_v2_summary_means_per_model():
     overall = s[s["tier"] == "all"].iloc[0]
     assert overall["relevance"] == pytest.approx(11 / 3) and overall["price_fit"] == 5 and overall["n_sets"] == 3
     assert s[(s["tier"] == "basic")]["relevance"].item() == 3
+
+
+def test_budget_kind_follows_the_attribute_parser():
+    from sensoryrec.judge_v2 import budget_kind
+    assert budget_kind("A red under 15 euros") == "digits"
+    assert budget_kind("Something between twenty and forty euros") == "words"
+    assert budget_kind("A cheap white") == "cheap"
+    assert budget_kind("A gift, price doesn't matter") == "no_limit"
+    assert budget_kind("A sweet rosé") == "none"
+
+
+def test_price_fit_by_budget_counts_scored_sets_only():
+    from sensoryrec.judge_v2 import price_fit_by_budget
+    sample = pd.DataFrame({"query_id": [1, 2, 3], "query": ["Red under 15", "Red under 20", "A sweet rosé"]})
+    sets = pd.DataFrame({"query_id": [1, 2, 3], "model": ["m"] * 3, "price_fit": [5, 1, None]})
+    t = price_fit_by_budget(sets, sample).set_index("budget")
+    assert t.loc["digits", "n_sets"] == 2 and t.loc["digits", "n_scored"] == 2
+    assert t.loc["digits", "mean"] == 3 and t.loc["digits", "pct_5"] == 50
+    assert t.loc["none", "n_scored"] == 0 and pd.isna(t.loc["none", "mean"])

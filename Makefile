@@ -102,7 +102,7 @@ judge-v2-price:
 judge-calibrate-agree:
 	$(PYTHON) -m sensoryrec.judge_v2 --agree
 
-# Cold start by onboarding questions vs a random cold start, 50 simulated X-Wines users -> results/onboarding.csv
+# Cold start by onboarding questions vs random and popular wines, simulated X-Wines users -> results/onboarding*.csv
 onboarding:
 	$(PYTHON) -m sensoryrec.onboarding
 

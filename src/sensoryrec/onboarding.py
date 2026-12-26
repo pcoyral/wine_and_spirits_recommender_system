@@ -20,15 +20,30 @@ held-out wine is liked. Each user's answers are derived from their training
 history (style = the wine type they liked most; grape = the grape they liked
 most; expertise from the number of wines rated: < 10 beginner, 10-29
 intermediate, 30+ advanced); the rest of the history is ignored, as for a
-new user. Compared with a random cold start (k random wines, seeded):
+new user. Compared with three other ways to start:
+- random:            k random wines (seeded); uses no information
+- popular_in_style:  the most-liked wines of the chosen style
+- popular_in_answers: the most-liked wines among those that match all the
+                     answers, i.e. the same information as onboarding, ranked
+                     by popularity instead of by the content profile
+Likes are counted in training only, minus the user's own likes, because a new
+user has none. Nobody's held-out wine is counted.
+Metrics:
 - HR@10: the held-out liked wine in the top 10;
 - type match / grape match: share of the top 10 that has the held-out
-  wine's type / one of its grapes.
--> results/onboarding.csv, results/onboarding_users.csv
+  wine's type / one of its grapes;
+- distinct wines: how many different wines the method shows to all users.
+Two samples: the first `n_users` (50), and `n_users_large`, the evaluated
+users of the CF experiment, because with 50 users one hit moves HR by 2 points.
+-> results/onboarding.csv, results/onboarding_users.csv (50 users)
+-> results/onboarding_large.csv (large sample)
+-> results/onboarding_comparison.csv: onboarding minus each other method, per
+   user, with a 95% confidence interval
 """
 import ast
 import logging
 from collections import Counter
+from functools import lru_cache
 
 import numpy as np
 import pandas as pd
@@ -41,8 +56,10 @@ def expertise_from_count(n_rated):
     return "beginner" if n_rated < 10 else "intermediate" if n_rated < 30 else "advanced"
 
 
+@lru_cache(maxsize=None)
 def grapes_of(value):
-    """X-Wines stores grapes as the text of a Python list."""
+    """X-Wines stores grapes as the text of a Python list. Cached: the same
+    lists are read again for every new set of answers."""
     if not isinstance(value, str) or not value:
         return []
     return [str(g) for g in ast.literal_eval(value)]
@@ -89,21 +106,54 @@ def recommend_from_profile(vectors, profile, k, exclude=()):
     return np.argsort(-scores, kind="stable")[:k].tolist()
 
 
-def evaluate_users(users, wines, vectors, k, seed):
-    """users: rows with answers and the held-out target position.
-    Returns (per-user rows, summary per method)."""
+def popular_wines(like_counts, mask, k):
+    """The k most-liked wine positions inside the mask (ties by position)."""
+    allowed = np.flatnonzero(mask)
+    return allowed[np.argsort(-like_counts[allowed], kind="stable")[:k]].tolist()
+
+
+def compare_methods(per_user):
+    """Onboarding minus each other method on the same users (paired): the mean
+    difference per metric and its 95% interval, mean +- 1.96 standard errors."""
+    rows = []
+    wide = per_user.astype({"hit": float}).pivot(index="user", columns="method",
+                                                 values=["hit", "type_match", "grape_match"])
+    for metric in ["hit", "type_match", "grape_match"]:
+        for other in wide[metric].columns.drop("onboarding"):
+            diff = wide[metric]["onboarding"] - wide[metric][other]
+            half = 1.96 * diff.std(ddof=1) / np.sqrt(len(diff))
+            rows.append({"onboarding_minus": other, "metric": metric, "n_users": len(diff),
+                         "mean_diff": diff.mean(), "ci_low": diff.mean() - half, "ci_high": diff.mean() + half})
+    return pd.DataFrame(rows)
+
+
+def evaluate_users(users, wines, vectors, k, seed, like_counts):
+    """users: rows with answers, the held-out target position and the positions
+    of the user's own training likes (`own_likes`). like_counts: training likes
+    per wine. Returns (per-user rows, summary per method)."""
     rng = np.random.default_rng(seed)
     types = wines["Type"].to_numpy()
     grapes = [set(grapes_of(v)) for v in wines["Grapes"]]
-    rows = []
+    rows, shown, cache = [], {}, {}
     for u in users:
-        mask, rule = matching_mask(wines, u["style"], u["grape_or_region"])
-        recs = {"onboarding": recommend_from_profile(vectors, profile_vector(vectors, mask), k),
-                "random": rng.choice(len(wines), size=k, replace=False).tolist()}
+        answers = (u["style"], u["grape_or_region"])
+        if answers not in cache:             # same answers, same profile and same masks
+            mask, rule = matching_mask(wines, *answers)
+            style_mask, _ = matching_mask(wines, u["style"], None)
+            cache[answers] = (mask, rule, style_mask,
+                              recommend_from_profile(vectors, profile_vector(vectors, mask), k))
+        mask, rule, style_mask, from_profile = cache[answers]
+        counts = like_counts.copy()
+        counts[u["own_likes"]] -= 1
+        recs = {"onboarding": from_profile,
+                "random": rng.choice(len(wines), size=k, replace=False).tolist(),
+                "popular_in_style": popular_wines(counts, style_mask, k),
+                "popular_in_answers": popular_wines(counts, mask, k)}
         t = u["target"]
         for method, rec in recs.items():
+            shown.setdefault(method, set()).update(rec)
             rows.append({"user": u["user"], "method": method, "expertise": u["expertise"], "style": u["style"],
-                         "grape_or_region": u["grape_or_region"], "rule": rule if method == "onboarding" else "",
+                         "grape_or_region": u["grape_or_region"], "rule": rule if method in ("onboarding", "popular_in_answers") else "",
                          "hit": t in rec,
                          "type_match": float(np.mean([types[i] == types[t] for i in rec])),
                          "grape_match": float(np.mean([bool(grapes[i] & grapes[t]) for i in rec]))})
@@ -111,6 +161,7 @@ def evaluate_users(users, wines, vectors, k, seed):
     summary = per_user.groupby("method", sort=False).agg(
         n_users=("user", "size"), hr_at_k=("hit", "mean"), type_match=("type_match", "mean"),
         grape_match=("grape_match", "mean")).reset_index().assign(k=k)
+    summary["distinct_wines"] = summary["method"].map(lambda m: len(shown[m]))
     return per_user, summary
 
 
@@ -127,21 +178,32 @@ def main():
                                              "Country", "RegionName"])
     ratings = read_sampled(ratings_path, c["min_ratings"], c["n_users"], cfg["seed"])
     train, test = leave_last_out(ratings)
-    test = test[test["Rating"] >= c["like_threshold"]].sample(n=o["n_users"], random_state=cfg["seed"])
+    test = test[test["Rating"] >= c["like_threshold"]]
     pos = {w: i for i, w in enumerate(wines["WineID"])}
-    vectors = Content().fit(sparse.csr_matrix((1, len(wines))), wine_text(wines)).V   # attribute TF-IDF, L2-normalised
-    by_id = wines.set_index("WineID")
-    users = []
-    for r in test.itertuples():
-        history = train[train["UserID"] == r.UserID]
-        liked = by_id.loc[history.loc[history["Rating"] >= c["like_threshold"], "WineID"]]
-        users.append({"user": int(r.UserID), "target": pos[r.WineID],
-                      **answers_from_history(liked, len(history))})
-    per_user, summary = evaluate_users(users, wines, normalize(vectors), o["k"], cfg["seed"])
-    per_user.to_csv(repo_path("results/onboarding_users.csv"), index=False)
-    summary.round(4).to_csv(repo_path("results/onboarding.csv"), index=False)
-    log.info("\n%s", summary.round(4).to_string(index=False))
+    vectors = normalize(Content().fit(sparse.csr_matrix((1, len(wines))), wine_text(wines)).V)   # attribute TF-IDF
+    liked = train[train["Rating"] >= c["like_threshold"]]
+    like_counts = np.bincount(liked["WineID"].map(pos), minlength=len(wines))
+    n_rated = train["UserID"].value_counts()
+    likes_of = liked.groupby("UserID")["WineID"].apply(lambda w: [pos[i] for i in w]).to_dict()
 
+    def simulated_users(sample):
+        users = []
+        for r in sample.itertuples():
+            own = likes_of.get(r.UserID, [])
+            users.append({"user": int(r.UserID), "target": pos[r.WineID], "own_likes": own,
+                          **answers_from_history(wines.iloc[own], int(n_rated[r.UserID]))})
+        return users
+
+    comparisons = []
+    for n, name in [(o["n_users"], "onboarding"), (o["n_users_large"], "onboarding_large")]:
+        sample = test.sample(n=min(n, len(test)), random_state=cfg["seed"])
+        per_user, summary = evaluate_users(simulated_users(sample), wines, vectors, o["k"], cfg["seed"], like_counts)
+        if name == "onboarding":
+            per_user.to_csv(repo_path("results/onboarding_users.csv"), index=False)
+        summary.round(4).to_csv(repo_path(f"results/{name}.csv"), index=False)
+        comparisons.append(compare_methods(per_user))
+        log.info("\n%s", summary.round(4).to_string(index=False))
+    pd.concat(comparisons).round(4).to_csv(repo_path("results/onboarding_comparison.csv"), index=False)
 
 if __name__ == "__main__":
     main()

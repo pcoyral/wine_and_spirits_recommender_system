@@ -788,3 +788,22 @@ Corrections to the meeting summary, checked against the data:
   separate sample. v1 results are kept unchanged.
 - **Cost:** ~900 Gemini calls, about two days of the free quota; the run is
   resumable from the cache.
+
+## 2026-12-26 — Fairer baselines for the onboarding test
+
+- **Request** (student, 26 Dec 2026, "write the fairer onboarding baseline
+  test"): random is an easy baseline, and the type match is partly built in.
+- **Two baselines added.** `popular_in_style`: the most-liked wines of the
+  chosen style. `popular_in_answers`: the most-liked wines that match all the
+  answers, so it has the same information as onboarding and differs only in
+  how it ranks. Likes come from training, minus the user's own.
+- **Two samples.** The first 50 users are kept. The 10,000 evaluated users of
+  the CF experiment are added, because with 50 users one hit moves HR by 2
+  points.
+- **How to read it, fixed before the run.** The large sample decides. The
+  content profile is better than a baseline on a metric only if the 95%
+  interval of the paired difference (`results/onboarding_comparison.csv`) is
+  above zero, and worse if it is below zero. If `popular_in_answers` wins on
+  HR, the honest conclusion is that the *questions* help but the content
+  *ranking* does not add accuracy; its breadth (`distinct_wines`) is then
+  reported next to it.

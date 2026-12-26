@@ -40,7 +40,7 @@ jobs:
           ls -la data/raw/xwines
       - name: Experiment
         run: make xwines-cf
-      - name: Onboarding cold start (50 simulated users)
+      - name: Onboarding cold start (simulated users)
         run: make onboarding
       - name: Summary page
         if: always()
@@ -53,6 +53,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B xwines-cf-results
-          git add results/xwines_cf results/onboarding.csv results/onboarding_users.csv
+          git add results/xwines_cf results/onboarding*.csv
           git commit -m "X-Wines CF experiment (run ${{ github.run_id }})"
           git push --force origin xwines-cf-results

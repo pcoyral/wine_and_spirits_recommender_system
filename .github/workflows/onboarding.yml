@@ -1,0 +1,56 @@
+# Onboarding cold start on X-Wines (make onboarding) on GitHub's machines.
+# Downloads the Full version from the authors' Google Drive (CC0);
+# the data is not committed. Results go to the branch onboarding-results.
+# Starts on a push to the branch `run-onboarding` (or by hand once on main).
+name: Onboarding
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [run-onboarding]
+
+permissions:
+  contents: write
+
+jobs:
+  onboarding:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip}
+      - name: Install
+        run: pip install -r requirements.txt && pip install -e . && pip install gdown==5.2.0
+      - name: Unit tests
+        run: make test
+      - name: X-Wines Full from the authors' Google Drive
+        run: |
+          mkdir -p /tmp/xw data/raw/xwines
+          gdown --folder "https://drive.google.com/drive/folders/1LqguJNV-aKh1PuWMVx5ELA61LPfGfuu_" -O /tmp/xw --remaining-ok || true
+          wines=$(find /tmp/xw -type f -name "*Full_100K_wines.csv" | head -1)
+          ratings=$(find /tmp/xw -type f -name "*Full_21M_ratings.csv" | head -1)
+          if [ -z "$ratings" ]; then
+            for z in $(find /tmp/xw -name "*Full*.zip"); do unzip -o -q "$z" -d /tmp/xw/unzipped || true; done
+            wines=$(find /tmp/xw -type f -name "*Full_100K_wines.csv" | head -1)
+            ratings=$(find /tmp/xw -type f -name "*Full_21M_ratings.csv" | head -1)
+          fi
+          test -n "$wines" && test -n "$ratings"
+          cp "$wines" "$ratings" data/raw/xwines/
+          ls -la data/raw/xwines
+      - name: Onboarding cold start (simulated users)
+        run: make onboarding
+      - name: Summary page
+        if: always()
+        run: |
+          for f in results/onboarding.csv results/onboarding_large.csv results/onboarding_comparison.csv; do
+            if [ -f "$f" ]; then echo "### $f"; echo '```'; cat "$f"; echo '```'; fi
+          done >> "$GITHUB_STEP_SUMMARY"
+      - name: Save on the branch onboarding-results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B onboarding-results
+          git add results/onboarding*.csv
+          git commit -m "Onboarding baselines (run ${{ github.run_id }})"
+          git push --force origin onboarding-results

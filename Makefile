@@ -1,7 +1,7 @@
 PYTHON ?= python
 export PYTHONPATH := src
 
-.PHONY: judge-v2 judge-calibrate-agree judge-calibrate onboarding tiers eval-tiers embedding-diagnosis metrics-table score-distribution faithfulness-summary-v2 faithfulness-v2 faithfulness-summary data eda embed demo queries human-cards eval eval-dev refine compare-human test simulate eval-simulated xwines map-mockup app judge judge-agree xwines-cf embed-gemini gemini-subcatalogue faithfulness worked-example images photos photos-apply
+.PHONY: hand-sheet hand-agree judge-v2-price judge-v2 judge-calibrate-agree judge-calibrate onboarding tiers eval-tiers embedding-diagnosis metrics-table score-distribution faithfulness-summary-v2 faithfulness-v2 faithfulness-summary data eda embed demo queries human-cards eval eval-dev refine compare-human test simulate eval-simulated xwines map-mockup app judge judge-agree xwines-cf embed-gemini gemini-subcatalogue faithfulness worked-example images photos photos-apply
 
 # Definition of done for S0: `make data` gives the cleaned parquet, the
 # test/dev IDs and all EDA figures. The two steps are recipe lines, not
@@ -94,11 +94,15 @@ judge-calibrate:
 judge-v2:
 	$(PYTHON) -m sensoryrec.judge_v2 --full
 
+# Rubric v2 price fit by how the request states its budget (no API calls) -> results/judge/v2/price_fit_by_budget.csv
+judge-v2-price:
+	$(PYTHON) -m sensoryrec.judge_v2 --price
+
 # Second judge (another model family) vs Gemini on rubric v2 -> results/judge/calibration/second_judge_agreement.csv
 judge-calibrate-agree:
 	$(PYTHON) -m sensoryrec.judge_v2 --agree
 
-# Cold start by onboarding questions vs a random cold start, 50 simulated X-Wines users -> results/onboarding.csv
+# Cold start by onboarding questions vs random and popular wines, simulated X-Wines users -> results/onboarding*.csv
 onboarding:
 	$(PYTHON) -m sensoryrec.onboarding
 
@@ -159,3 +163,11 @@ app:
 
 test:
 	$(PYTHON) -m pytest -q
+
+# Blind Excel sheet for the student's rubric v2 labels, 30 sets (needs `make data`) -> data/judge_v2_hand_labels.xlsx
+hand-sheet:
+	$(PYTHON) -m sensoryrec.hand_labels
+
+# The hand labels vs the LLM judge and the second judge -> results/judge/calibration/hand_agreement.csv
+hand-agree:
+	$(PYTHON) -m sensoryrec.hand_labels --agree

@@ -833,3 +833,13 @@ Corrections to the meeting summary, checked against the data:
   was shown, which is not proof that they are equal. In that last case the mix
   is preferred only if it also shows more different wines and a larger
   long-tail share. If the chosen weight is 1, the profile adds nothing to HR.
+- **Outcome** (26 Dec 2026, GitHub run 52009705875): the chosen weight is 0.7
+  (level with 0.9 in `results/onboarding_weight.csv`; the tie rule takes the
+  smaller). On HR the interval against `popular_in_answers` includes zero: no
+  difference shown. The mix shows slightly more different and long-tail wines,
+  so the letter of the rule prefers it, but the gains are too small to matter
+  and its grape match is lower. Conclusion reported: the mix does not solve
+  the trade-off. The long-tail share, added in this run, shows that the
+  content profile's real contribution is reach, not accuracy.
+- **Open for the student (14 Jan 2027):** whether onboarding should favour
+  hits or the long tail; a weight chosen by HR alone cannot decide that.

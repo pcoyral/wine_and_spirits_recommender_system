@@ -171,7 +171,16 @@ help, and does the content profile use them well?
 **The result:** the content profile clearly beats random, but popularity with
 the same answers beats it on every accuracy measure
 (`onboarding_comparison.csv`: the whole interval is below zero). What the
-profile adds is breadth: more different wines (`distinct_wines`).
+profile adds is the **long tail**: compare `tail_share` in
+`onboarding_large.csv`. About half its recommendations are long-tail wines;
+with popularity, almost none are.
+
+**The mix.** Among the wines matching the answers, w × popularity +
+(1 − w) × closeness to the profile, with w chosen on 10,000 other users
+(`onboarding_weight.csv`). Popularity uses the logarithm of likes, or one very
+popular wine would flatten the rest. Result: no clear gain on hits (the
+interval includes zero), a lower grape match, and the long tail is lost again,
+because choosing w by hits favours popular wines.
 
 - *"So your idea failed?"* → The questions work as a way in; my ranking of
   the matches does not beat popularity. I tested it against a fair rival,
@@ -179,8 +188,13 @@ profile adds is breadth: more different wines (`distinct_wines`).
 - *"Why does popularity win?"* → The next wine people like is often a popular
   one; section 1 shows the same effect.
 - *"Then why not just recommend popular wines?"* → On hits alone, I would.
-  But everyone sees the same few wines and the long tail stays hidden. The
-  next step is to mix the two, as the hybrid does.
+  But the long tail then stays almost hidden, and reaching it is what this
+  thesis is about.
+- *"Did mixing the two solve it?"* → No. It moves along the trade-off, it does
+  not remove it: more profile means more long tail and fewer hits (read down
+  `onboarding_weight.csv`). Which point to pick is a goal, not a statistic.
+- *"'No clear gain' means they are equal?"* → No. It means this test could not
+  tell them apart.
 - *"Do the questions beat plain popularity?"* → Not tested; do not claim it.
 
 **Limits:** type match is almost built in (someone who answers "red" gets red
@@ -244,9 +258,10 @@ results are committed.
    bge-small comes next and runs locally. *(To be decided on 14 January; then
    update this answer.)*
 4. *"What is your weakest result?"* → The true cold start: a single hit on
-   never-liked wines, and an onboarding profile that popularity beats.
+   never-liked wines, and an onboarding profile that popularity
+   beats on hits; mixing the two did not fix it.
 5. *"What would you do with more time?"* → Real users for the onboarding, a
-   popularity + profile mix, and a significance test for hybrid vs PureSVD.
+   weight chosen for hits and long tail together, and a significance test for hybrid vs PureSVD.
 
 ## 9. To update before the defence
 

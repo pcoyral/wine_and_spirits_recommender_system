@@ -1,5 +1,6 @@
-method,n_users,hr_at_k,type_match,grape_match,k,distinct_wines
-onboarding,50,0.0,0.774,0.292,10,210
-random,50,0.0,0.482,0.08,10,500
-popular_in_style,50,0.02,0.78,0.192,10,20
-popular_in_answers,50,0.0,0.78,0.338,10,164
+method,n_users,hr_at_k,type_match,grape_match,k,distinct_wines,tail_share
+onboarding,50,0.0,0.774,0.292,10,210,0.538
+random,50,0.0,0.482,0.08,10,500,0.766
+popular_in_style,50,0.02,0.78,0.192,10,20,0.0
+popular_in_answers,50,0.0,0.78,0.338,10,164,0.0408
+mix,50,0.02,0.78,0.344,10,172,0.0408

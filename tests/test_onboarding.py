@@ -3,7 +3,7 @@ import pandas as pd
 from scipy import sparse
 
 from sensoryrec.onboarding import (answers_from_history, choose_mix_weight, compare_methods, evaluate_users,
-                                   expertise_from_count, matching_mask, mixed_wines, popular_wines, profile_vector, recommend_from_profile)
+                                   expertise_from_count, matching_mask, mixed_wines, popular_wines, question_tests, profile_vector, recommend_from_profile)
 
 
 def wines():
@@ -48,7 +48,9 @@ def test_onboarding_beats_random_on_a_toy_user():
                                        mix_weight=0.5, tail=TAIL)
     s = summary.set_index("method")
     assert s.loc["onboarding", "hr_at_k"] == 1.0 and s.loc["onboarding", "type_match"] == 1.0
-    assert set(per_user["method"]) == {"onboarding", "random", "popular_in_style", "popular_in_answers", "mix"}
+    assert set(per_user["method"]) == {"onboarding", "random", "popular_overall", "popular_in_style",
+                                       "popular_in_answers", "mix"}
+    assert s.loc["popular_overall", "hr_at_k"] == 0.0           # wine 2, a white, is the most-liked of all
     assert s.loc["popular_in_style", "hr_at_k"] == 0.0          # wine 1 is the most-liked red
     assert s.loc["popular_in_answers", "hr_at_k"] == 1.0        # wine 0 is the only red Malbec
 
@@ -101,3 +103,13 @@ def test_mix_weight_is_the_best_hr_and_ties_prefer_content():
     assert table["hr_at_k"].tolist()[1:] == [1.0, 1.0] and best in (0.0, 0.5)
     best, _ = choose_mix_weight([{**user, "target": 3}], wines(), V, 1, counts, [0.0, 0.5, 1.0], TAIL)
     assert best == 0.0                                                          # no weight hits: most content
+
+
+def test_question_tests_compare_each_method_with_plain_popularity():
+    hits = {"popular_overall": [0, 0, 1], "popular_in_answers": [1, 1, 1], "popular_in_style": [0, 0, 1],
+            "onboarding": [0, 0, 0]}
+    rows = pd.DataFrame([{"user": u, "method": m, "hit": bool(h)} for m, hs in hits.items() for u, h in enumerate(hs)])
+    t = question_tests(rows, "fresh", k=10).set_index("method")
+    assert (t.loc["popular_in_answers", "hits_method"], t.loc["popular_in_answers", "hits_baseline"]) == (3, 1)
+    assert t["only_method"].to_dict() == {"popular_in_answers": 2, "popular_in_style": 0, "onboarding": 0}
+    assert t.loc["onboarding", "only_baseline"] == 1 and t.loc["popular_in_style", "p_value"] == 1.0

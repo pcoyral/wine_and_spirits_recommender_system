@@ -20,8 +20,9 @@ held-out wine is liked. Each user's answers are derived from their training
 history (style = the wine type they liked most; grape = the grape they liked
 most; expertise from the number of wines rated: < 10 beginner, 10-29
 intermediate, 30+ advanced); the rest of the history is ignored, as for a
-new user. Compared with four other ways to start:
+new user. Compared with five other ways to start:
 - random:            k random wines (seeded); uses no information
+- popular_overall:   the most-liked wines of all; asks no question
 - popular_in_style:  the most-liked wines of the chosen style
 - popular_in_answers: the most-liked wines among those that match all the
                      answers, i.e. the same information as onboarding, ranked
@@ -45,6 +46,10 @@ users of the CF experiment, because with 50 users one hit moves HR by 2 points.
 -> results/onboarding_large.csv (large sample)
 -> results/onboarding_comparison.csv: onboarding and mix minus each other
    method, per user, with a 95% confidence interval
+-> results/onboarding_questions.csv: do the questions help? The ranking is always
+   popularity and only the questions change (none, style, all answers), so
+   the gap is what the questions add; exact McNemar test on fresh users
+   (DECISIONS.md, 28 Dec 2026). results/onboarding_fresh.csv: their summary
 -> results/onboarding_weight.csv: HR, distinct wines and tail share of every
    weight on the validation users
 """
@@ -151,6 +156,19 @@ def compare_methods(per_user, method="onboarding"):
     return pd.DataFrame(rows)
 
 
+def question_tests(per_user, sample, k, baseline="popular_overall"):
+    """Each questionnaire method against plain popularity, on exact hits."""
+    from sensoryrec.xwines_cf import paired_hit_test
+
+    rows = per_user.rename(columns={"method": "model"}).assign(k=k)
+    out = []
+    for m in ["popular_in_answers", "popular_in_style", "onboarding"]:
+        r = paired_hit_test(rows, m, baseline, k)
+        out.append({"sample": sample, "method": m, "baseline": baseline,
+                    **{key.replace(m, "method").replace(baseline, "baseline"): v for key, v in r.items()}})
+    return pd.DataFrame(out)
+
+
 def likes_without(like_counts, own_likes):
     """The likes as they were before this user arrived."""
     counts = like_counts.copy()
@@ -209,6 +227,7 @@ def evaluate_users(users, wines, vectors, k, seed, like_counts, mix_weight, tail
         candidates, closeness = candidates_for(u, wines, vectors, mix_cache)
         recs = {"onboarding": from_profile,
                 "random": rng.choice(len(wines), size=k, replace=False).tolist(),
+                "popular_overall": popular_wines(counts, np.ones(len(wines), dtype=bool), k),
                 "popular_in_style": popular_wines(counts, style_mask, k),
                 "popular_in_answers": popular_wines(counts, mask, k),
                 "mix": mixed_wines(counts[candidates], closeness, candidates, mix_weight, k)}
@@ -270,7 +289,7 @@ def main():
     weights.round(4).to_csv(repo_path("results/onboarding_weight.csv"), index=False)
     log.info("mix weight chosen on validation users: %s\n%s", weight, weights.round(4).to_string(index=False))
 
-    comparisons = []
+    comparisons, questions = [], []
     for name, sample in samples.items():
         per_user, summary = evaluate_users(simulated_users(sample), wines, vectors, o["k"], cfg["seed"], like_counts,
                                            weight, tail)
@@ -279,6 +298,17 @@ def main():
         summary.round(4).to_csv(repo_path(f"results/{name}.csv"), index=False)
         comparisons += [compare_methods(per_user, m) for m in ("onboarding", "mix")]
         log.info("\n%s", summary.round(4).to_string(index=False))
+    questions.append(question_tests(per_user, "evaluated", o["k"]))      # per_user: the large sample, last in the loop
+
+    # Fresh users: outside both evaluated samples. The weight's validation users
+    # are included, because no method compared here uses the weight.
+    per_fresh, summary = evaluate_users(simulated_users(others), wines, vectors, o["k"], cfg["seed"], like_counts,
+                                        weight, tail)
+    summary.round(4).to_csv(repo_path("results/onboarding_fresh.csv"), index=False)
+    questions.insert(0, question_tests(per_fresh, "fresh", o["k"]))
+    questions = pd.concat(questions).round(6)
+    questions.to_csv(repo_path("results/onboarding_questions.csv"), index=False)
+    log.info("\n%s\n\n%s", summary.round(4).to_string(index=False), questions.to_string(index=False))
     pd.concat(comparisons).round(4).to_csv(repo_path("results/onboarding_comparison.csv"), index=False)
 
 if __name__ == "__main__":

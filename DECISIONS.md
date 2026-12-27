@@ -867,3 +867,23 @@ Corrections to the meeting summary, checked against the data:
   difference is shown, and on the 10,000 evaluated users alone none is shown
   either: that sample is too small for a gap of this size. All earlier results
   came out identical in this run.
+
+## 2026-12-28 — Do the onboarding questions beat plain popularity?
+
+- **Request** (student, "test whether the questionnaire beats plain
+  popularity"): the gap left open in the report of 28 Dec.
+- **Design.** The ranking stays the same (most-liked wines first) and only the
+  questions change: none (`popular_overall`), style (`popular_in_style`), all
+  answers (`popular_in_answers`). The difference is then what the questions
+  add. The content profile (`onboarding`) is compared with plain popularity too.
+- **Sample that decides: fresh users**, all eligible users outside the
+  evaluated samples. The 10,000 are shown but do not decide: close figures for
+  them were known already (`xwines_cf/summary.csv`, `onboarding_large.csv`).
+  The users who chose the mix's weight are included, because none of the
+  methods tested here uses that weight.
+- **Deciding test, fixed before the run.** `popular_in_answers` against
+  `popular_overall`, HR@10, exact McNemar, two-sided, level 0.05. p < 0.05 and
+  ahead: the questions help find the wine. p < 0.05 and behind: they hurt.
+  Otherwise no difference was shown, which is not proof of equality. The other
+  two comparisons are descriptive. Type and grape match are not used to
+  decide, because they are partly built into the answers.

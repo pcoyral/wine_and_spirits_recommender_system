@@ -13,7 +13,7 @@ never ranks (CLAUDE.md rule 2). Model, temperature and prompts are in
   wishes, misses a minor one", 3 = partly, 2 = a small part, 1 = no match.
 - Run on 150 simulated requests (50 per tier) × 5 models + random.
 
-## v2 — 20 Dec 2026 (calibration only, not yet applied to the 150 requests)
+## v2 — 20 Dec 2026 (calibrated first, then applied to the 150 requests on 22 Dec)
 
 **Disclosure for the thesis:** v2 was written **after** the v1 results had
 been seen. The supervisor (30 Nov 2026) noted that the v1 means were low

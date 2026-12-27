@@ -5,8 +5,8 @@
 At the last meeting you asked me to close this chapter before adding
 features: fix the judge's rubric, report distributions, build one metrics
 table, introduce the two datasets, explain the results before claiming them,
-and test a cold-start questionnaire. All of it is done. Every number below
-is copied from the results file named next to it; every file is regenerated
+and test a cold-start questionnaire. All of it is done; the next section shows
+what changed since then. Every number below is copied from the results file named next to it; every file is regenerated
 by one command.
 
 | You asked for | Status | Where |
@@ -17,7 +17,7 @@ by one command.
 | 4. Intro to the two datasets | Done, with the likes distribution | `docs/datasets.md` |
 | 5. Explain before claiming | Done: popularity-bias check; why TF-IDF beats the embeddings | `results/xwines_cf/`, `results/diagnosis/` |
 | 6. Storyline: SVD / content / hybrid | Hybrid added; the storyline holds with two corrections | section 6 |
-| 7. Cold start: onboarding questionnaire | Done, on 50 simulated users | `results/onboarding.csv` |
+| 7. Cold start: onboarding questionnaire | Done, on 10,000 simulated users: beats a random start, not popular wines; mixing the two shows no clear gain | section 7, `results/onboarding_large.csv` |
 | 8. Query difficulty tiers | Done: 300 template queries, lower and upper bound | `results/tiers.csv` |
 | 9. Gemini budget | Free tier was enough for everything so far | section 9 |
 
@@ -25,6 +25,71 @@ Two points in the meeting summary did not match the data and are corrected
 here: Wine Enthusiast has **one review per wine** (19 named critics in all), not one per
 critic; and "very few items have 0 likes" holds for the held-out wines, not
 for the catalogue (section 4).
+
+---
+
+## Before and after: 30 November against today
+
+**The results you saw on 30 November have not moved.** All 42,937 values in
+the 61 results files of that day are identical today
+(`results/before_after/unchanged.csv`, `make before-after`). So the difference
+is not that the old models improved. It is one new model, a better measuring
+scale, and explanations for results that had none.
+
+**1. A new model.** The four earlier models are unchanged; the hybrid is new
+(`results/before_after/xwines.csv`). Its accuracy gain is small and untested;
+its gain in coverage is the clear one (section 6).
+
+| X-Wines, top 10 | HR@10: 30 Nov | HR@10: now | Coverage: 30 Nov | Coverage: now | Long-tail share: 30 Nov | Long-tail share: now |
+|---|---|---|---|---|---|---|
+| Popularity | 1.18% | 1.18% | 0.02% | 0.02% | 0.00% | 0.00% |
+| Item-kNN | 0.72% | 0.72% | 24.69% | 24.69% | 89.39% | 89.39% |
+| PureSVD | 2.27% | 2.27% | 0.66% | 0.66% | 0.21% | 0.21% |
+| Content (attributes) | 0.75% | 0.75% | 18.37% | 18.37% | 33.91% | 33.91% |
+| **Hybrid (new)** | not built | 2.41% | not built | 10.29% | not built | 5.98% |
+| *Hybrid minus PureSVD (best on 30 Nov)* |  | +0.14 points |  | +9.63 points |  | +5.77 points |
+
+**2. A new scale for the judge** (`results/before_after/judge.csv`). These are
+the same lists scored twice, so a higher mean is **not** a better
+recommendation: the ruler changed, not the wines. What can be compared is the
+order of the models (sections 1 and 1b).
+
+| Judge, same 900 lists | Mean: v1 (30 Nov) | Mean: v2 (now) | 5s: v1 | 5s: v2 | 1s: v1 | 1s: v2 | Rank: v1 → v2 |
+|---|---|---|---|---|---|---|---|
+| bge-small | 2.72 | 3.83 | 2.67% | 32.67% | 10.67% | 0.67% | 1 → 1 |
+| Sentence-BERT | 2.42 | 3.49 | 1.33% | 22.67% | 17.33% | 3.33% | 2 → 2 |
+| Attribute | 1.78 | 3.25 | 2.67% | 32.67% | 50.00% | 10.00% | 4 → 3 |
+| TF-IDF | 1.84 | 2.57 | 0.67% | 7.33% | 38.67% | 20.00% | 3 → 4 |
+| Random | 1.24 | 1.73 | 0.00% | 2.67% | 79.33% | 53.33% | 5 → 5 |
+| Popularity | 1.07 | 1.55 | 0.00% | 0.67% | 94.00% | 67.33% | 6 → 6 |
+| All models | 1.85 | 2.73 | 1.22% | 16.44% | 48.33% | 25.78% |  |
+
+**3. The same accuracy, now explained.** On 30 November each model had one
+figure. Split by how many words the request shares with the note it was written
+from, that figure tells a different story (`results/diagnosis/overlap_hr.csv`,
+section 5):
+
+| HR@10, 200 test requests | 30 Nov: one figure | Now: many shared words | some | few |
+|---|---|---|---|---|
+| TF-IDF | 21.00% | 49.25% | 13.64% | 0.00% |
+| Gemini | 16.00% | 23.88% | 16.67% | 7.46% |
+| bge-small | 13.00% | 20.90% | 18.18% | 0.00% |
+| Sentence-BERT | 3.00% | 4.48% | 4.55% | 0.00% |
+
+**4. What I can claim.**
+
+| Topic | What I said on 30 November | What I can say now |
+|---|---|---|
+| TF-IDF | It is the most accurate on the exact-wine test, with a caveat about shared words | Shared words are the main cause: 49.25% with many, 0.00% with few |
+| PureSVD | It has the best accuracy, because most held-out wines are popular | Corrected: only 1,900 of the 10,000 held-out wines have 100+ likes. PureSVD wins because it recommends popular wines (72.4% come from the 100 most liked) |
+| Content and cold wines | Only content ever finds a wine nobody has liked | Still true, but it rests on 1 hit in 320 users, so it shows that it is possible, not that it works well |
+| The LLM judge | bge-small leads; the scores look strict | bge-small still leads under a rubric that uses the whole scale; Attribute and TF-IDF swap places |
+| New users | A proposal for onboarding questions | Tested on 10,000 simulated users: the content profile finds fewer exact wines than popular wines do (0.26% against 1.35%) but shows far more long-tail wines (48.7% against 2.8%) |
+
+**Planned on 30 November and still open:** my own hand labels, the choice of
+engine and explanation prompt for the app, group mode, and the thesis chapters.
+Your requests came first. The app itself has not changed since then: the
+hybrid and the questionnaire are experiments, not app features yet.
 
 ---
 
@@ -101,7 +166,7 @@ What changes and what does not:
 - **Price fit for Attribute is two-sided:** almost all its scored sets get
   either 1 or 5. The breakdown below explains why.
 - Gemini embeddings are not among the six models in this study, so the
-  same-provider bias the tutor asked about does not apply to this table.
+  same-provider bias you asked about does not apply to this table.
 
 ### Why Attribute's price fit is 1 or 5
 
@@ -249,24 +314,46 @@ The table supports it, with two corrections:
 Three questions (expertise, preferred style, grape or region) become a
 starting profile: the mean content vector of the wines that match; expertise
 only changes how explanations are written, never the ranking
-(`src/sensoryrec/onboarding.py`). Tested on 50 simulated X-Wines users
-whose answers come from their own history, against a random cold start
-(`results/onboarding.csv`):
+(`src/sensoryrec/onboarding.py`). Tested on simulated X-Wines users whose
+answers come from their own history. The first test had 50 users and only a
+random baseline (`results/onboarding.csv`). This one uses the 10,000 users of
+section 5, two fairer baselines, and a mix of popularity and the content
+profile (`results/onboarding_large.csv`):
 
-| Top 10 | Exact held-out wine | Same type as the held-out wine | Shares a grape |
-|---|---|---|---|
-| Onboarding | 0.0% | 77.4% | 29.2% |
-| Random | 0.0% | 48.2% | 8.0% |
+| Top 10, 10,000 users | Exact held-out wine | Same type | Shares a grape | Different wines shown | Long-tail share |
+|---|---|---|---|---|---|
+| Onboarding (content profile) | 0.26% | 73.8% | 26.7% | 2,361 | 48.7% |
+| Most popular, matching all answers | 1.35% | 74.1% | 28.4% | 1,706 | 2.8% |
+| Mix (70% popularity, 30% profile) | 1.44% | 74.1% | 26.9% | 1,779 | 2.9% |
+| Most popular, chosen style | 1.16% | 74.1% | 16.7% | 60 | 0.0% |
+| Random | 0.00% | 47.2% | 7.8% | 63,488 | 79.9% |
 
-Three answers lift the type match from 48.2% to 77.4% and the grape match
-more than threefold, but neither method finds the exact wine. Limits:
+The mix ranks the wines that match all the answers. Its weight was chosen on
+10,000 other users (`results/onboarding_weight.csv`). The rules for reading
+the results were fixed before each run (`DECISIONS.md`, 26 Dec): a difference
+counts only if its 95% interval excludes zero
+(`results/onboarding_comparison.csv`).
 
-- **The type match is partly built in.** A user who answers "red" is shown red
-  wines, so the score mostly reflects how often people's next liked wine is of
-  their usual type.
-- **Random is an easy baseline.** A fairer one, the most popular wines of the
-  chosen style, has not been run yet.
-- The sample is small: 50 users, 45 of whom prefer red.
+- **The content profile beats random, but not popularity.** Against the most
+  popular wines matching the same answers, its exact-hit rate is 1.09
+  points lower (95% interval 0.86 to 1.32).
+- **What the profile adds is the long tail:** 48.7% of its recommendations
+  are long-tail wines, against 2.8% for popularity with the same answers.
+- **The mix shows no clear gain in accuracy.** It is 0.09 points above
+  popularity with the same answers, but the interval includes zero
+  (−0.08 to +0.26), and its grape match is 1.57 points lower.
+- **The mix also gives up the long tail** (2.9%). Choosing the weight by
+  hits favours popular wines. On the validation users, a weight of 0.1 keeps
+  14.5% long-tail wines but finds 61 exact wines instead of 131.
+
+So for a new user, accuracy and the long tail pull apart, and this mix does
+not reconcile them. By the letter of the rule the mix is preferred, because it
+shows slightly more different and long-tail wines, but that gain is too small
+to matter.
+
+Limits: the type match is partly built in, since a user who answers "red" is
+shown red wines; the answers are simulated, not given by real people; and
+whether the questions beat plain popularity was not tested.
 
 ## 8. Query difficulty tiers
 
@@ -311,6 +398,12 @@ free quota, or a paid key. **Decision for 14 January:** keep the
       leads the hard tier; bge-small comes next and runs locally.
     - Attribute's price filter (section 1b): should it read amounts in words,
       and what price should "cheap" mean? This would change its results.
+    - The explanation prompt, open since 30 November: v2 is much better grounded
+      (74.0% fully grounded against 42.0% by the second LLM's labels,
+      `results/faithfulness_v1_vs_v2.csv`) but missed my pre-set switch rule by one quote.
+    - Onboarding (section 7): favour exact hits or the long tail for new users?
+      One option is to ask them, with the "discover or play safe" question from
+      my November proposal.
     - Price scores on requests with no budget (section 1b): report them as a
       limitation of the judge, or remove them with a fixed rule?
 2. Before 14 January: my hand labels of the judge and faithfulness checks.

@@ -497,4 +497,11 @@ onboarding:
   # simulated X-Wines users from the CF sample -> results/onboarding*.csv
   n_users: 50
   n_users_large: 10000   # the evaluated users of xwines_cf (same draw)
+  # mix = w * popularity + (1 - w) * content profile; w chosen by HR on other users
+  n_val_users: 10000
+  mix_weights: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
   k: 10
+
+before_after:
+  # results as committed on the day of the supervisor meeting of 30 Nov 2026 (make before-after)
+  commit: baec557274b73f12a644bf3722af72e719ef1582

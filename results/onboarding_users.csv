@@ -1,101 +1,251 @@
 user,method,expertise,style,grape_or_region,rule,hit,type_match,grape_match
 1787313,onboarding,beginner,Red,Petit Verdot,style + grape or region,False,1.0,1.0
 1787313,random,beginner,Red,Petit Verdot,,False,0.3,0.0
+1787313,popular_in_style,beginner,Red,Petit Verdot,,False,1.0,0.1
+1787313,popular_in_answers,beginner,Red,Petit Verdot,style + grape or region,False,1.0,0.7
+1787313,mix,beginner,Red,Petit Verdot,style + grape or region,False,1.0,0.9
 1010888,onboarding,beginner,Red,Chardonnay,style + grape or region,False,1.0,0.8
 1010888,random,beginner,Red,Chardonnay,,False,0.6,0.1
+1010888,popular_in_style,beginner,Red,Chardonnay,,False,1.0,0.5
+1010888,popular_in_answers,beginner,Red,Chardonnay,style + grape or region,False,1.0,0.75
+1010888,mix,beginner,Red,Chardonnay,style + grape or region,False,1.0,0.75
 1241342,onboarding,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
 1241342,random,intermediate,Red,Cabernet Sauvignon,,False,0.5,0.0
+1241342,popular_in_style,intermediate,Red,Cabernet Sauvignon,,False,1.0,0.0
+1241342,popular_in_answers,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
+1241342,mix,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
 1524335,onboarding,beginner,Red,Negroamaro,style + grape or region,False,1.0,0.0
 1524335,random,beginner,Red,Negroamaro,,False,0.5,0.0
+1524335,popular_in_style,beginner,Red,Negroamaro,,False,1.0,0.1
+1524335,popular_in_answers,beginner,Red,Negroamaro,style + grape or region,False,1.0,0.0
+1524335,mix,beginner,Red,Negroamaro,style + grape or region,False,1.0,0.0
 1855035,onboarding,intermediate,Red,Merlot,style + grape or region,False,1.0,0.0
 1855035,random,intermediate,Red,Merlot,,False,0.6,0.2
+1855035,popular_in_style,intermediate,Red,Merlot,,False,1.0,0.1
+1855035,popular_in_answers,intermediate,Red,Merlot,style + grape or region,False,1.0,0.2
+1855035,mix,intermediate,Red,Merlot,style + grape or region,False,1.0,0.2
 1209393,onboarding,advanced,Red,Corvina,style + grape or region,False,1.0,0.0
 1209393,random,advanced,Red,Corvina,,False,0.6,0.0
+1209393,popular_in_style,advanced,Red,Corvina,,False,1.0,0.1
+1209393,popular_in_answers,advanced,Red,Corvina,style + grape or region,False,1.0,0.0
+1209393,mix,advanced,Red,Corvina,style + grape or region,False,1.0,0.0
 1054587,onboarding,advanced,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
 1054587,random,advanced,Red,Cabernet Sauvignon,,False,0.7,0.0
+1054587,popular_in_style,advanced,Red,Cabernet Sauvignon,,False,1.0,0.4
+1054587,popular_in_answers,advanced,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.2
+1054587,mix,advanced,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.2
 1933907,onboarding,beginner,Red,Malbec,style + grape or region,False,1.0,0.0
 1933907,random,beginner,Red,Malbec,,False,0.7,0.1
+1933907,popular_in_style,beginner,Red,Malbec,,False,1.0,0.1
+1933907,popular_in_answers,beginner,Red,Malbec,style + grape or region,False,1.0,0.0
+1933907,mix,beginner,Red,Malbec,style + grape or region,False,1.0,0.0
 1158731,onboarding,beginner,White,Arinto de Bucelas,style + grape or region,False,0.0,0.0
 1158731,random,beginner,White,Arinto de Bucelas,,False,0.4,0.1
+1158731,popular_in_style,beginner,White,Arinto de Bucelas,,False,0.0,0.0
+1158731,popular_in_answers,beginner,White,Arinto de Bucelas,style + grape or region,False,0.0,0.0
+1158731,mix,beginner,White,Arinto de Bucelas,style + grape or region,False,0.0,0.0
 1753760,onboarding,intermediate,Red,Touriga Nacional,style + grape or region,False,1.0,1.0
 1753760,random,intermediate,Red,Touriga Nacional,,False,0.3,0.2
+1753760,popular_in_style,intermediate,Red,Touriga Nacional,,False,1.0,0.5
+1753760,popular_in_answers,intermediate,Red,Touriga Nacional,style + grape or region,False,1.0,1.0
+1753760,mix,intermediate,Red,Touriga Nacional,style + grape or region,False,1.0,1.0
 1546207,onboarding,intermediate,Red,Syrah/Shiraz,style + grape or region,False,1.0,0.0
 1546207,random,intermediate,Red,Syrah/Shiraz,,False,0.5,0.0
+1546207,popular_in_style,intermediate,Red,Syrah/Shiraz,,False,1.0,0.0
+1546207,popular_in_answers,intermediate,Red,Syrah/Shiraz,style + grape or region,False,1.0,0.0
+1546207,mix,intermediate,Red,Syrah/Shiraz,style + grape or region,False,1.0,0.0
 1158567,onboarding,intermediate,Red,Tempranillo,style + grape or region,False,1.0,1.0
 1158567,random,intermediate,Red,Tempranillo,,False,0.5,0.2
+1158567,popular_in_style,intermediate,Red,Tempranillo,,False,1.0,0.2
+1158567,popular_in_answers,intermediate,Red,Tempranillo,style + grape or region,False,1.0,1.0
+1158567,mix,intermediate,Red,Tempranillo,style + grape or region,False,1.0,1.0
 1653354,onboarding,beginner,Red,Alicante Bouschet,style + grape or region,False,1.0,0.0
 1653354,random,beginner,Red,Alicante Bouschet,,False,0.5,0.0
+1653354,popular_in_style,beginner,Red,Alicante Bouschet,,False,1.0,0.1
+1653354,popular_in_answers,beginner,Red,Alicante Bouschet,style + grape or region,False,1.0,0.0
+1653354,mix,beginner,Red,Alicante Bouschet,style + grape or region,False,1.0,0.0
 1534258,onboarding,beginner,Red,Malbec,style + grape or region,False,1.0,0.2
 1534258,random,beginner,Red,Malbec,,False,0.5,0.0
+1534258,popular_in_style,beginner,Red,Malbec,,False,1.0,0.5
+1534258,popular_in_answers,beginner,Red,Malbec,style + grape or region,False,1.0,0.3
+1534258,mix,beginner,Red,Malbec,style + grape or region,False,1.0,0.2
 1332052,onboarding,advanced,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
 1332052,random,advanced,Red,Cabernet Sauvignon,,False,0.6,0.0
+1332052,popular_in_style,advanced,Red,Cabernet Sauvignon,,False,1.0,0.0
+1332052,popular_in_answers,advanced,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
+1332052,mix,advanced,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
 1585380,onboarding,beginner,Red,Chardonnay,style + grape or region,False,0.0,0.2
 1585380,random,beginner,Red,Chardonnay,,False,0.4,0.1
+1585380,popular_in_style,beginner,Red,Chardonnay,,False,0.0,0.0
+1585380,popular_in_answers,beginner,Red,Chardonnay,style + grape or region,False,0.0,0.5
+1585380,mix,beginner,Red,Chardonnay,style + grape or region,False,0.0,0.5
 1394790,onboarding,intermediate,Red,Cabernet Franc,style + grape or region,False,1.0,0.0
 1394790,random,intermediate,Red,Cabernet Franc,,False,0.6,0.1
+1394790,popular_in_style,intermediate,Red,Cabernet Franc,,False,1.0,0.0
+1394790,popular_in_answers,intermediate,Red,Cabernet Franc,style + grape or region,False,1.0,0.5
+1394790,mix,intermediate,Red,Cabernet Franc,style + grape or region,False,1.0,0.7
 1691571,onboarding,beginner,White,Chardonnay,style + grape or region,False,0.0,1.0
 1691571,random,beginner,White,Chardonnay,,False,0.1,0.2
+1691571,popular_in_style,beginner,White,Chardonnay,,False,0.0,0.0
+1691571,popular_in_answers,beginner,White,Chardonnay,style + grape or region,False,0.0,1.0
+1691571,mix,beginner,White,Chardonnay,style + grape or region,False,0.0,1.0
 2009588,onboarding,beginner,Red,Grenache,style + grape or region,False,0.0,0.0
 2009588,random,beginner,Red,Grenache,,False,0.3,0.1
+2009588,popular_in_style,beginner,Red,Grenache,,False,0.0,0.0
+2009588,popular_in_answers,beginner,Red,Grenache,style + grape or region,False,0.0,0.0
+2009588,mix,beginner,Red,Grenache,style + grape or region,False,0.0,0.0
 1348239,onboarding,intermediate,Red,Tempranillo,style + grape or region,False,1.0,1.0
 1348239,random,intermediate,Red,Tempranillo,,False,0.6,0.0
+1348239,popular_in_style,intermediate,Red,Tempranillo,,False,1.0,0.1
+1348239,popular_in_answers,intermediate,Red,Tempranillo,style + grape or region,False,1.0,1.0
+1348239,mix,intermediate,Red,Tempranillo,style + grape or region,False,1.0,1.0
 1211395,onboarding,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,1.0
 1211395,random,intermediate,Red,Cabernet Sauvignon,,False,0.6,0.1
+1211395,popular_in_style,intermediate,Red,Cabernet Sauvignon,,False,1.0,0.5
+1211395,popular_in_answers,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,1.0
+1211395,mix,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,1.0
 1940137,onboarding,intermediate,Red,Syrah/Shiraz,style + grape or region,False,0.0,0.0
 1940137,random,intermediate,Red,Syrah/Shiraz,,False,0.5,0.0
+1940137,popular_in_style,intermediate,Red,Syrah/Shiraz,,False,0.0,0.0
+1940137,popular_in_answers,intermediate,Red,Syrah/Shiraz,style + grape or region,False,0.0,0.0
+1940137,mix,intermediate,Red,Syrah/Shiraz,style + grape or region,False,0.0,0.0
 1228593,onboarding,advanced,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
 1228593,random,advanced,Red,Cabernet Sauvignon,,False,0.5,0.0
+1228593,popular_in_style,advanced,Red,Cabernet Sauvignon,,False,1.0,0.1
+1228593,popular_in_answers,advanced,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
+1228593,mix,advanced,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
 1020215,onboarding,intermediate,Red,Chardonnay,style + grape or region,False,0.0,0.4
 1020215,random,intermediate,Red,Chardonnay,,False,0.4,0.0
+1020215,popular_in_style,intermediate,Red,Chardonnay,,False,0.0,0.0
+1020215,popular_in_answers,intermediate,Red,Chardonnay,style + grape or region,False,0.0,1.0
+1020215,mix,intermediate,Red,Chardonnay,style + grape or region,False,0.0,1.0
 1799527,onboarding,beginner,Red,Sangiovese,style + grape or region,False,1.0,0.0
 1799527,random,beginner,Red,Sangiovese,,False,0.7,0.3
+1799527,popular_in_style,beginner,Red,Sangiovese,,False,1.0,0.5
+1799527,popular_in_answers,beginner,Red,Sangiovese,style + grape or region,False,1.0,0.4
+1799527,mix,beginner,Red,Sangiovese,style + grape or region,False,1.0,0.7
 1089388,onboarding,advanced,Red,Sangiovese,style + grape or region,False,1.0,0.0
 1089388,random,advanced,Red,Sangiovese,,False,0.5,0.0
+1089388,popular_in_style,advanced,Red,Sangiovese,,False,1.0,0.0
+1089388,popular_in_answers,advanced,Red,Sangiovese,style + grape or region,False,1.0,0.0
+1089388,mix,advanced,Red,Sangiovese,style + grape or region,False,1.0,0.0
 1180022,onboarding,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
 1180022,random,intermediate,Red,Cabernet Sauvignon,,False,0.5,0.1
+1180022,popular_in_style,intermediate,Red,Cabernet Sauvignon,,False,1.0,0.1
+1180022,popular_in_answers,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.1
+1180022,mix,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
 1196830,onboarding,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,1.0
 1196830,random,beginner,Red,Cabernet Sauvignon,,False,0.6,0.1
+1196830,popular_in_style,beginner,Red,Cabernet Sauvignon,,False,1.0,0.5
+1196830,popular_in_answers,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,1.0
+1196830,mix,beginner,Red,Cabernet Sauvignon,style + grape or region,True,1.0,1.0
 1467610,onboarding,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,1.0
 1467610,random,beginner,Red,Cabernet Sauvignon,,False,0.5,0.2
+1467610,popular_in_style,beginner,Red,Cabernet Sauvignon,,False,1.0,0.5
+1467610,popular_in_answers,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,1.0
+1467610,mix,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,1.0
 1327442,onboarding,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
 1327442,random,intermediate,Red,Cabernet Sauvignon,,False,0.5,0.0
+1327442,popular_in_style,intermediate,Red,Cabernet Sauvignon,,False,1.0,0.4
+1327442,popular_in_answers,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.2
+1327442,mix,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.2
 1309568,onboarding,beginner,Red,Chardonnay,style + grape or region,False,1.0,0.2
 1309568,random,beginner,Red,Chardonnay,,False,0.6,0.2
+1309568,popular_in_style,beginner,Red,Chardonnay,,False,1.0,0.1
+1309568,popular_in_answers,beginner,Red,Chardonnay,style + grape or region,False,1.0,0.25
+1309568,mix,beginner,Red,Chardonnay,style + grape or region,False,1.0,0.25
 1583024,onboarding,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.8
 1583024,random,beginner,Red,Cabernet Sauvignon,,False,0.6,0.2
+1583024,popular_in_style,beginner,Red,Cabernet Sauvignon,,False,1.0,0.5
+1583024,popular_in_answers,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.3
+1583024,mix,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.2
 1624810,onboarding,intermediate,Red,Pinot Grigio,style + grape or region,False,0.7,0.0
 1624810,random,intermediate,Red,Pinot Grigio,,False,0.6,0.3
+1624810,popular_in_style,intermediate,Red,Pinot Grigio,,False,1.0,0.5
+1624810,popular_in_answers,intermediate,Red,Pinot Grigio,style + grape or region,False,1.0,0.0
+1624810,mix,intermediate,Red,Pinot Grigio,style + grape or region,False,1.0,0.0
 1552685,onboarding,intermediate,White,Chardonnay,style + grape or region,False,1.0,1.0
 1552685,random,intermediate,White,Chardonnay,,False,0.1,0.0
+1552685,popular_in_style,intermediate,White,Chardonnay,,False,1.0,0.0
+1552685,popular_in_answers,intermediate,White,Chardonnay,style + grape or region,False,1.0,1.0
+1552685,mix,intermediate,White,Chardonnay,style + grape or region,False,1.0,1.0
 1231712,onboarding,advanced,Red,Chardonnay,style + grape or region,False,1.0,0.0
 1231712,random,advanced,Red,Chardonnay,,False,0.9,0.0
+1231712,popular_in_style,advanced,Red,Chardonnay,,False,1.0,0.0
+1231712,popular_in_answers,advanced,Red,Chardonnay,style + grape or region,False,1.0,0.0
+1231712,mix,advanced,Red,Chardonnay,style + grape or region,False,1.0,0.0
 1652023,onboarding,beginner,White,Chardonnay,style + grape or region,False,0.0,0.0
 1652023,random,beginner,White,Chardonnay,,False,0.6,0.1
+1652023,popular_in_style,beginner,White,Chardonnay,,False,0.0,0.0
+1652023,popular_in_answers,beginner,White,Chardonnay,style + grape or region,False,0.0,0.0
+1652023,mix,beginner,White,Chardonnay,style + grape or region,False,0.0,0.0
 1822847,onboarding,beginner,Red,Gewürztraminer,style + grape or region,False,0.0,0.0
 1822847,random,beginner,Red,Gewürztraminer,,False,0.0,0.0
+1822847,popular_in_style,beginner,Red,Gewürztraminer,,False,0.0,0.0
+1822847,popular_in_answers,beginner,Red,Gewürztraminer,style + grape or region,False,0.0,0.0
+1822847,mix,beginner,Red,Gewürztraminer,style + grape or region,False,0.0,0.0
 2048927,onboarding,beginner,Red,Corvina,style + grape or region,False,1.0,1.0
 2048927,random,beginner,Red,Corvina,,False,0.6,0.0
+2048927,popular_in_style,beginner,Red,Corvina,,False,1.0,0.5
+2048927,popular_in_answers,beginner,Red,Corvina,style + grape or region,False,1.0,1.0
+2048927,mix,beginner,Red,Corvina,style + grape or region,False,1.0,1.0
 1581838,onboarding,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
 1581838,random,intermediate,Red,Cabernet Sauvignon,,False,0.5,0.1
+1581838,popular_in_style,intermediate,Red,Cabernet Sauvignon,,False,1.0,0.1
+1581838,popular_in_answers,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
+1581838,mix,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
 1987673,onboarding,intermediate,Red,Chardonnay,style + grape or region,False,0.0,0.0
 1987673,random,intermediate,Red,Chardonnay,,False,0.6,0.0
+1987673,popular_in_style,intermediate,Red,Chardonnay,,False,0.0,0.0
+1987673,popular_in_answers,intermediate,Red,Chardonnay,style + grape or region,False,0.0,0.0
+1987673,mix,intermediate,Red,Chardonnay,style + grape or region,False,0.0,0.0
 1207084,onboarding,intermediate,Red,Marsanne,style + grape or region,False,1.0,0.0
 1207084,random,intermediate,Red,Marsanne,,False,0.6,0.2
+1207084,popular_in_style,intermediate,Red,Marsanne,,False,1.0,0.1
+1207084,popular_in_answers,intermediate,Red,Marsanne,style + grape or region,False,1.0,0.0
+1207084,mix,intermediate,Red,Marsanne,style + grape or region,False,1.0,0.0
 1888307,onboarding,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
 1888307,random,beginner,Red,Cabernet Sauvignon,,False,0.4,0.0
+1888307,popular_in_style,beginner,Red,Cabernet Sauvignon,,False,1.0,0.4
+1888307,popular_in_answers,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.2
+1888307,mix,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.2
 1114665,onboarding,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,1.0
 1114665,random,beginner,Red,Cabernet Sauvignon,,False,0.6,0.1
+1114665,popular_in_style,beginner,Red,Cabernet Sauvignon,,False,1.0,0.5
+1114665,popular_in_answers,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,1.0
+1114665,mix,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,1.0
 1817770,onboarding,intermediate,Red,Pinot Noir,style + grape or region,False,1.0,0.0
 1817770,random,intermediate,Red,Pinot Noir,,False,0.8,0.0
+1817770,popular_in_style,intermediate,Red,Pinot Noir,,False,1.0,0.1
+1817770,popular_in_answers,intermediate,Red,Pinot Noir,style + grape or region,False,1.0,0.0
+1817770,mix,intermediate,Red,Pinot Noir,style + grape or region,False,1.0,0.0
 1418838,onboarding,beginner,Red,Carignan/Cariñena,style + grape or region,False,0.0,0.0
 1418838,random,beginner,Red,Carignan/Cariñena,,False,0.0,0.1
+1418838,popular_in_style,beginner,Red,Carignan/Cariñena,,False,0.0,0.0
+1418838,popular_in_answers,beginner,Red,Carignan/Cariñena,style + grape or region,False,0.0,0.0
+1418838,mix,beginner,Red,Carignan/Cariñena,style + grape or region,False,0.0,0.0
 1304066,onboarding,beginner,Red,Syrah/Shiraz,style + grape or region,False,0.0,0.0
 1304066,random,beginner,Red,Syrah/Shiraz,,False,0.0,0.4
+1304066,popular_in_style,beginner,Red,Syrah/Shiraz,,False,0.0,0.1
+1304066,popular_in_answers,beginner,Red,Syrah/Shiraz,style + grape or region,False,0.0,0.0
+1304066,mix,beginner,Red,Syrah/Shiraz,style + grape or region,False,0.0,0.0
 1459233,onboarding,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
 1459233,random,beginner,Red,Cabernet Sauvignon,,False,0.4,0.0
+1459233,popular_in_style,beginner,Red,Cabernet Sauvignon,,False,1.0,0.1
+1459233,popular_in_answers,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
+1459233,mix,beginner,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
 1893839,onboarding,beginner,Red,Alicante Bouschet,style + grape or region,False,1.0,0.0
 1893839,random,beginner,Red,Alicante Bouschet,,False,0.3,0.0
+1893839,popular_in_style,beginner,Red,Alicante Bouschet,,True,1.0,0.5
+1893839,popular_in_answers,beginner,Red,Alicante Bouschet,style + grape or region,False,1.0,0.3
+1893839,mix,beginner,Red,Alicante Bouschet,style + grape or region,False,1.0,0.2
 1013445,onboarding,beginner,White,Sauvignon Blanc,style + grape or region,False,1.0,1.0
 1013445,random,beginner,White,Sauvignon Blanc,,False,0.3,0.1
+1013445,popular_in_style,beginner,White,Sauvignon Blanc,,False,1.0,0.7
+1013445,popular_in_answers,beginner,White,Sauvignon Blanc,style + grape or region,False,1.0,1.0
+1013445,mix,beginner,White,Sauvignon Blanc,style + grape or region,False,1.0,1.0
 1064940,onboarding,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
 1064940,random,intermediate,Red,Cabernet Sauvignon,,False,0.5,0.0
+1064940,popular_in_style,intermediate,Red,Cabernet Sauvignon,,False,1.0,0.0
+1064940,popular_in_answers,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0
+1064940,mix,intermediate,Red,Cabernet Sauvignon,style + grape or region,False,1.0,0.0

@@ -45,7 +45,7 @@ jobs:
       - name: Summary page
         if: always()
         run: |
-          for f in results/xwines_cf/data_summary.csv results/xwines_cf/summary.csv results/xwines_cf/by_item_group.csv results/onboarding.csv; do
+          for f in results/xwines_cf/data_summary.csv results/xwines_cf/summary.csv results/xwines_cf/by_item_group.csv results/xwines_cf/hybrid_vs_pure_svd.csv results/onboarding.csv; do
             if [ -f "$f" ]; then echo "### $f"; echo '```'; cat "$f"; echo '```'; fi
           done >> "$GITHUB_STEP_SUMMARY"
       - name: Save on the branch xwines-cf-results

@@ -38,9 +38,16 @@ recommended wines and the share drawn from the 100 most-liked wines. Long tail o
 Cold-start view: the same metrics per group of users (training ratings) and
 per group of target wines (training likes; 0 = a wine nobody liked yet).
 
+Is the hybrid more accurate than PureSVD? A paired test on HR@10
+(hybrid_vs_pure_svd.csv; DECISIONS.md, 27 Dec 2026): both models rank for the
+same users, so only the users where exactly one of them hits carry
+information (exact McNemar test). It is decided on fresh users: every other
+eligible user of the sample, used neither in the evaluation above nor to
+choose the hybrid's weight.
+
 Outputs (results/xwines_cf/): summary.csv, by_user_group.csv,
 by_item_group.csv, data_summary.csv, likes_distribution.csv,
-hybrid_weight.csv, fig_hr_by_item_group.png
+hybrid_weight.csv, hybrid_vs_pure_svd.csv, fig_hr_by_item_group.png
 """
 import ast
 import logging
@@ -53,6 +60,7 @@ import numpy as np
 import pandas as pd
 from scipy import sparse
 from scipy.sparse.linalg import svds
+from scipy.stats import binomtest
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.preprocessing import normalize
 
@@ -371,6 +379,26 @@ def choose_hybrid_weight(train, eval_users, content, c, n_users, n_items, seed, 
     return float(best), table
 
 
+def fresh_users(eligible, evaluated, validation):
+    """Eligible users seen neither in the evaluation nor in the weight choice."""
+    return eligible[~eligible["u"].isin(set(evaluated) | set(validation))]
+
+
+def paired_hit_test(per_user, a, b, k):
+    """Model a against model b on the same users. Exact McNemar test: if the
+    models were equally accurate, the users where only one of them hits would
+    split 50/50. Also the difference in HR with a 95% interval (mean +- 1.96
+    standard errors of the per-user difference)."""
+    hits = per_user[per_user["k"] == k].pivot(index="user", columns="model", values="hit").astype(int)
+    diff = hits[a] - hits[b]
+    only_a, only_b = int((diff == 1).sum()), int((diff == -1).sum())
+    half = 1.96 * diff.std(ddof=1) / np.sqrt(len(diff))
+    p = binomtest(only_a, only_a + only_b, 0.5).pvalue if only_a + only_b else 1.0
+    return {"k": k, "n_users": len(diff), f"hits_{a}": int(hits[a].sum()), f"hits_{b}": int(hits[b].sum()),
+            f"only_{a}": only_a, f"only_{b}": only_b, "hr_diff": diff.mean(),
+            "ci_low": diff.mean() - half, "ci_high": diff.mean() + half, "p_value": p}
+
+
 def main():
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     cfg = load_config()
@@ -384,15 +412,11 @@ def main():
     ratings = read_sampled(ratings_path, c["min_ratings"], c["n_users"], cfg["seed"])
     train, test = leave_last_out(ratings)
     test = test[test["Rating"] >= c["like_threshold"]]
-    if len(test) > c["n_eval_users"]:
-        test = test.sample(n=c["n_eval_users"], random_state=cfg["seed"])
-
     wine_pos = {w: i for i, w in enumerate(wines["WineID"])}
     user_ids = np.sort(ratings["UserID"].unique())
     user_pos = {u: i for i, u in enumerate(user_ids)}
-    for df in (train, test):
-        df["u"] = df["UserID"].map(user_pos)
-        df["i"] = df["WineID"].map(wine_pos)
+    train, eligible = (df.assign(u=df["UserID"].map(user_pos), i=df["WineID"].map(wine_pos)) for df in (train, test))
+    test = eligible.sample(n=min(c["n_eval_users"], len(eligible)), random_state=cfg["seed"])
     n_users, n_items = len(user_ids), len(wines)
     X = like_matrix(train, c["like_threshold"], n_users, n_items)
     rated = sparse.csr_matrix((np.ones(len(train)), (train["u"], train["i"])), shape=(n_users, n_items))
@@ -424,6 +448,15 @@ def main():
     items.round(4).to_csv(out / "by_item_group.csv", index=False)
     plot_by_item_group(items, max(c["k_values"]), out / "fig_hr_by_item_group.png")
     log.info("\n%s", summary.round(4).to_string(index=False))
+
+    _, val = validation_split(train, set(targets), c["like_threshold"], c["n_val_users"], cfg["seed"])
+    fresh = fresh_users(eligible, targets, val["u"])
+    _, per_fresh = evaluate([models[2], models[-1]], X, rated, dict(zip(fresh["u"], fresh["i"])), user_train_counts,
+                            like_counts, head, c["k_values"], models[3].V, cfg["seed"])
+    tests = pd.DataFrame([{"sample": name, **paired_hit_test(rows, "hybrid", "pure_svd", k)}
+                          for name, rows in [("fresh", per_fresh), ("evaluated", per_user)] for k in c["k_values"]])
+    tests.round(6).to_csv(out / "hybrid_vs_pure_svd.csv", index=False)
+    log.info("\n%s", tests.round(6).to_string(index=False))
 
 
 if __name__ == "__main__":

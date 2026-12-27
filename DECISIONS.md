@@ -843,3 +843,20 @@ Corrections to the meeting summary, checked against the data:
   content profile's real contribution is reach, not accuracy.
 - **Open for the student (14 Jan 2027):** whether onboarding should favour
   hits or the long tail; a weight chosen by HR alone cannot decide that.
+
+## 2026-12-27 — Is the hybrid more accurate than PureSVD? A paired test
+
+- **Request** (student, 27 Dec 2026, "Run the hybrid test"). On the 10,000
+  evaluated users the hybrid has 241 hits and PureSVD 227, untested.
+- **Sample that decides: fresh users**, all other eligible users of the
+  50,000-user sample, seen neither in the evaluation nor in the choice of the
+  hybrid's weight. The 10,000 are reported next to them but do not decide,
+  because their result was already known when this test was written.
+- **Test.** Exact McNemar on HR@10, two-sided, level 0.05: both models rank
+  for the same users, so only users where exactly one model hits count. One
+  test decides; HR@5 is descriptive. No model or weight is changed.
+- **How to read it, fixed before the run.** p < 0.05 and hybrid ahead: the
+  hybrid is more accurate. p < 0.05 and behind: it is less accurate, and its
+  coverage has a price. Otherwise: no difference shown, which is not proof
+  that they are equal; the 95% interval says how large a gap is still
+  possible. In every case the coverage gain is a separate result.

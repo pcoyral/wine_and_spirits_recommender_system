@@ -807,3 +807,56 @@ Corrections to the meeting summary, checked against the data:
   HR, the honest conclusion is that the *questions* help but the content
   *ranking* does not add accuracy; its breadth (`distinct_wines`) is then
   reported next to it.
+- **Outcome** (26 Dec 2026, GitHub run 52008695346): on the 10,000 users
+  `popular_in_answers` is better than the content profile on HR, type match
+  and grape match; `popular_in_style` is better on HR and type match, worse on
+  grape match. By the rule above, the content *ranking* does not add accuracy;
+  it shows more different wines. Whether the *questions* help beyond plain
+  popularity was not tested, so the "questions help" half of the rule's
+  wording is claimed against random only. The 50-user figures for onboarding
+  and random are unchanged.
+
+## 2026-12-26 — Onboarding: mix of popularity and content profile
+
+- **Request** (student, 26 Dec 2026, "try the popularity and content profile
+  mix for onboarding"), after popularity beat the content profile.
+- **Method.** Only wines that match all the answers are ranked, by
+  w * popularity + (1 - w) * closeness to the profile. Popularity is
+  log(1 + likes), and both parts are stretched to 0-1. At w = 1 the mix is
+  exactly `popular_in_answers`, so the comparison isolates the profile.
+- **Weight.** Chosen from 11 values by HR@10 on 10,000 users who are in
+  neither evaluated sample; ties go to more content, as in the hybrid.
+  10,000 and not 2,000 because hits are rare here (about 1 in 100 users).
+- **How to read it, fixed before the run** (10,000 evaluated users, mix minus
+  `popular_in_answers`, 95% paired interval on HR): above zero, the profile
+  adds accuracy; below zero, it costs accuracy; including zero, no difference
+  was shown, which is not proof that they are equal. In that last case the mix
+  is preferred only if it also shows more different wines and a larger
+  long-tail share. If the chosen weight is 1, the profile adds nothing to HR.
+- **Outcome** (26 Dec 2026, GitHub run 52009705875): the chosen weight is 0.7
+  (level with 0.9 in `results/onboarding_weight.csv`; the tie rule takes the
+  smaller). On HR the interval against `popular_in_answers` includes zero: no
+  difference shown. The mix shows slightly more different and long-tail wines,
+  so the letter of the rule prefers it, but the gains are too small to matter
+  and its grape match is lower. Conclusion reported: the mix does not solve
+  the trade-off. The long-tail share, added in this run, shows that the
+  content profile's real contribution is reach, not accuracy.
+- **Open for the student (14 Jan 2027):** whether onboarding should favour
+  hits or the long tail; a weight chosen by HR alone cannot decide that.
+
+## 2026-12-27 — Is the hybrid more accurate than PureSVD? A paired test
+
+- **Request** (student, 27 Dec 2026, "Run the hybrid test"). On the 10,000
+  evaluated users the hybrid has 241 hits and PureSVD 227, untested.
+- **Sample that decides: fresh users**, all other eligible users of the
+  50,000-user sample, seen neither in the evaluation nor in the choice of the
+  hybrid's weight. The 10,000 are reported next to them but do not decide,
+  because their result was already known when this test was written.
+- **Test.** Exact McNemar on HR@10, two-sided, level 0.05: both models rank
+  for the same users, so only users where exactly one model hits count. One
+  test decides; HR@5 is descriptive. No model or weight is changed.
+- **How to read it, fixed before the run.** p < 0.05 and hybrid ahead: the
+  hybrid is more accurate. p < 0.05 and behind: it is less accurate, and its
+  coverage has a price. Otherwise: no difference shown, which is not proof
+  that they are equal; the 95% interval says how large a gap is still
+  possible. In every case the coverage gain is a separate result.

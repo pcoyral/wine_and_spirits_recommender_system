@@ -43,7 +43,7 @@ jobs:
       - name: Summary page
         if: always()
         run: |
-          for f in results/onboarding.csv results/onboarding_large.csv results/onboarding_comparison.csv; do
+          for f in results/onboarding.csv results/onboarding_large.csv results/onboarding_weight.csv results/onboarding_comparison.csv; do
             if [ -f "$f" ]; then echo "### $f"; echo '```'; cat "$f"; echo '```'; fi
           done >> "$GITHUB_STEP_SUMMARY"
       - name: Save on the branch onboarding-results

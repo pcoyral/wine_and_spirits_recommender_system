@@ -14,7 +14,7 @@ Files behind this note:
 | One metrics table | `src/sensoryrec/metrics_table.py`, `metrics.py` | `results/metrics_table.csv`, `.tex`, `.html` |
 | Why TF-IDF beats the embeddings | `src/sensoryrec/embedding_diagnosis.py` | `results/diagnosis/` |
 | Difficulty tiers | `src/sensoryrec/tiers.py` | `data/queries/query_set_v1.csv`, `results/tiers.csv` |
-| Onboarding questionnaire | `src/sensoryrec/onboarding.py` | `results/onboarding.csv`, `onboarding_users.csv` |
+| Onboarding questionnaire | `src/sensoryrec/onboarding.py` | `results/onboarding.csv`, `onboarding_large.csv`, `onboarding_comparison.csv` |
 | Judge, rubric v2 | `src/sensoryrec/judge_v2.py`, `docs/rubric_changelog.md` | `results/judge/calibration/`, `results/judge/v2/` |
 | Hand labels | `src/sensoryrec/hand_labels.py` | not scored yet |
 
@@ -32,8 +32,8 @@ Files behind this note:
 > finds nothing. Third, the LLM judge's first rubric was too strict, so I
 > wrote a second one, calibrated it on requests it had never seen, and report
 > both. I also built a harder query set and a three-question start for new
-> users. Both are small, controlled tests, and I can say what each one does
-> not prove."
+> users; it beats a random start, but not popular wines. I can say what each
+> test does not prove."
 
 ## Do not overclaim: read this first
 
@@ -44,7 +44,7 @@ These are the places where a natural sentence says more than the data.
 | "Content solves the cold start" | "Content is the only model here that *can* recommend a never-liked wine" | Its result on that group is a single hit: `hr` × `n_users` in `by_item_group.csv`, k = 10 |
 | "The hybrid is more accurate than PureSVD" | "It is at least as accurate in this sample, and much broader" | A few hits apart (`summary.csv`), with no significance test |
 | "Collaborative filtering has popularity bias" | "PureSVD does; item-kNN does not" | `avg_likes_recommended`, `pct_from_top100` |
-| "Onboarding predicts what people like" | "It gets the kind of wine right more often than chance" | No exact hit for either method; see section 5 |
+| "Onboarding predicts what people like" | "It beats a random start, but not popular wines matching the same answers" | `onboarding_comparison.csv`; see section 5 |
 | "TF-IDF understands wine requests best" | "TF-IDF matches words best on this test" | `overlap_hr.csv` |
 | "The judge was validated" | "Two LLM judges agree; my own labels follow" | No hand label exists yet |
 
@@ -158,22 +158,47 @@ answers are averaged into a starting profile, and the wines closest to it are
 recommended. **Expertise never changes the ranking**, only how explanations
 are worded; the evaluation does not test that part.
 
-**How it was tested.** 50 real X-Wines users. Their "answers" are taken from
-their own past likes, the rest of their history is ignored, and the list is
-compared with their next liked wine.
+**How it was tested.** Real X-Wines users: 50 at first, then 10,000
+(`results/onboarding_large.csv`). Their "answers" are taken from their own
+past likes, the rest of their history is ignored, and the list is compared
+with their next liked wine. Three rivals: random; the most popular wines of
+the chosen style; and the most popular wines matching **all** the answers.
 
-**Three weaknesses, best said before being asked:**
-- **Type match is almost built in.** Someone who answers "red" gets red
-  wines, so the score mostly shows how often people's next wine is their
-  usual type (`onboarding_users.csv`: `type_match` is nearly always 0 or 1).
-- **The baseline is weak.** Random is easy to beat. A fairer rival would be
-  the most popular wines of the chosen style. *Not run yet.*
-- **The sample is small and mostly red** (column `style`), and real people
-  may not know their own taste as well as their history does.
+**Why the third rival matters.** It knows exactly what onboarding knows and
+differs only in how it ranks. So it separates two questions: do the answers
+help, and does the content profile use them well?
 
-- *"So what does it show?"* → That three answers are enough to start in the
-  right area without any rating. Whether people like the result needs real
-  users.
+**The result:** the content profile clearly beats random, but popularity with
+the same answers beats it on every accuracy measure
+(`onboarding_comparison.csv`: the whole interval is below zero). What the
+profile adds is the **long tail**: compare `tail_share` in
+`onboarding_large.csv`. About half its recommendations are long-tail wines;
+with popularity, almost none are.
+
+**The mix.** Among the wines matching the answers, w × popularity +
+(1 − w) × closeness to the profile, with w chosen on 10,000 other users
+(`onboarding_weight.csv`). Popularity uses the logarithm of likes, or one very
+popular wine would flatten the rest. Result: no clear gain on hits (the
+interval includes zero), a lower grape match, and the long tail is lost again,
+because choosing w by hits favours popular wines.
+
+- *"So your idea failed?"* → The questions work as a way in; my ranking of
+  the matches does not beat popularity. I tested it against a fair rival,
+  with the reading rule written down before the run.
+- *"Why does popularity win?"* → The next wine people like is often a popular
+  one; section 1 shows the same effect.
+- *"Then why not just recommend popular wines?"* → On hits alone, I would.
+  But the long tail then stays almost hidden, and reaching it is what this
+  thesis is about.
+- *"Did mixing the two solve it?"* → No. It moves along the trade-off, it does
+  not remove it: more profile means more long tail and fewer hits (read down
+  `onboarding_weight.csv`). Which point to pick is a goal, not a statistic.
+- *"'No clear gain' means they are equal?"* → No. It means this test could not
+  tell them apart.
+- *"Do the questions beat plain popularity?"* → Not tested; do not claim it.
+
+**Limits:** type match is almost built in (someone who answers "red" gets red
+wines), and simulated answers are not real people's answers.
 
 ## 6. The LLM judge, rubric v2
 
@@ -233,9 +258,10 @@ results are committed.
    bge-small comes next and runs locally. *(To be decided on 14 January; then
    update this answer.)*
 4. *"What is your weakest result?"* → The true cold start: a single hit on
-   never-liked wines, and an onboarding test against a weak baseline.
+   never-liked wines, and an onboarding profile that popularity
+   beats on hits; mixing the two did not fix it.
 5. *"What would you do with more time?"* → Real users for the onboarding, a
-   popular-in-style baseline, and a significance test for hybrid vs PureSVD.
+   weight chosen for hits and long tail together, and a significance test for hybrid vs PureSVD.
 
 ## 9. To update before the defence
 

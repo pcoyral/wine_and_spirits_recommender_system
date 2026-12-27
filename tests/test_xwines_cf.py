@@ -3,9 +3,9 @@ import pandas as pd
 import pytest
 from scipy import sparse
 
-from sensoryrec.xwines_cf import (Content, Hybrid, ItemKNN, Popularity, PureSVD, evaluate, group_of, head_items,
-                                  ild_sparse, latest_per_pair, leave_last_out, like_matrix, likes_distribution,
-                                  read_sampled, sample_users, scale_rows, top_k, validation_split, wine_text)
+from sensoryrec.xwines_cf import (Content, Hybrid, ItemKNN, Popularity, PureSVD, evaluate, fresh_users, group_of,
+                                  head_items, ild_sparse, latest_per_pair, leave_last_out, like_matrix, likes_distribution,
+                                  paired_hit_test, read_sampled, sample_users, scale_rows, top_k, validation_split, wine_text)
 
 
 def ratings():
@@ -146,3 +146,21 @@ def test_validation_split_never_touches_evaluated_users():
     assert set(val["u"]) == {1}                     # user 0 is evaluated; user 2's last rating is not a like
     assert len(reduced) == 5 and not ((reduced["u"] == 1) & (reduced["i"] == 2)).any()
     assert len(reduced[reduced["u"] == 0]) == 2     # the evaluated user keeps all training ratings
+
+
+def test_fresh_users_exclude_evaluated_and_validation():
+    eligible = pd.DataFrame({"u": [0, 1, 2, 3], "i": [5, 6, 7, 8]})
+    assert fresh_users(eligible, {0: 5}, pd.Series([2]))["u"].tolist() == [1, 3]
+
+
+def test_paired_hit_test_uses_only_the_users_where_one_model_hits():
+    # 10 users: both hit 2, only a hits 5, only b hits 1, neither 2
+    a, b = [1] * 7 + [0] * 3, [1, 1] + [0] * 5 + [1, 0, 0]
+    rows = pd.DataFrame([{"model": m, "k": 10, "user": u, "hit": bool(h)}
+                         for m, hits in [("a", a), ("b", b)] for u, h in enumerate(hits)])
+    r = paired_hit_test(rows, "a", "b", 10)
+    assert (r["hits_a"], r["hits_b"], r["only_a"], r["only_b"], r["n_users"]) == (7, 3, 5, 1, 10)
+    assert r["hr_diff"] == pytest.approx(0.4) and r["ci_low"] < 0.4 < r["ci_high"]
+    assert r["p_value"] == pytest.approx(2 * (1 + 6) / 2 ** 6)          # 5 or more heads in 6 tosses, both sides
+    same = paired_hit_test(rows.replace({"model": {"b": "c"}}).assign(hit=True), "a", "c", 10)
+    assert same["hr_diff"] == 0 and same["p_value"] == 1.0

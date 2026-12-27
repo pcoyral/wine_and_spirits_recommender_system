@@ -1,7 +1,7 @@
 PYTHON ?= python
 export PYTHONPATH := src
 
-.PHONY: hand-sheet hand-agree judge-v2-price judge-v2 judge-calibrate-agree judge-calibrate onboarding tiers eval-tiers embedding-diagnosis metrics-table score-distribution faithfulness-summary-v2 faithfulness-v2 faithfulness-summary data eda embed demo queries human-cards eval eval-dev refine compare-human test simulate eval-simulated xwines map-mockup app judge judge-agree xwines-cf embed-gemini gemini-subcatalogue faithfulness worked-example images photos photos-apply
+.PHONY: before-after hand-sheet hand-agree judge-v2-price judge-v2 judge-calibrate-agree judge-calibrate onboarding tiers eval-tiers embedding-diagnosis metrics-table score-distribution faithfulness-summary-v2 faithfulness-v2 faithfulness-summary data eda embed demo queries human-cards eval eval-dev refine compare-human test simulate eval-simulated xwines map-mockup app judge judge-agree xwines-cf embed-gemini gemini-subcatalogue faithfulness worked-example images photos photos-apply
 
 # Definition of done for S0: `make data` gives the cleaned parquet, the
 # test/dev IDs and all EDA figures. The two steps are recipe lines, not
@@ -117,6 +117,10 @@ eval-tiers:
 # Why TF-IDF beats the embeddings: truncation, normalisation, shared words, two more models -> results/diagnosis/
 embedding-diagnosis:
 	$(PYTHON) -m sensoryrec.embedding_diagnosis
+
+# Results of the 30 Nov 2026 meeting against today's (needs the git history) -> results/before_after/
+before-after:
+	$(PYTHON) -m sensoryrec.before_after
 
 # One table, two blocks (Wine Enthusiast, X-Wines), best per column in green -> results/metrics_table.{csv,tex,html}
 metrics-table:

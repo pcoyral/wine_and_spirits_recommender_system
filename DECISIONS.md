@@ -887,3 +887,9 @@ Corrections to the meeting summary, checked against the data:
   Otherwise no difference was shown, which is not proof of equality. The other
   two comparisons are descriptive. Type and grape match are not used to
   decide, because they are partly built into the answers.
+- **Outcome** (GitHub run 52160815520, `results/onboarding_questions.csv`):
+  the deciding test passes. With all the answers, the popular list finds the
+  wine more often than plain popularity. The style question alone shows no
+  difference, so what helps is the grape or region. The content profile finds
+  it less often than plain popularity. On the first 10,000 users the
+  same comparison points the same way but is not significant.

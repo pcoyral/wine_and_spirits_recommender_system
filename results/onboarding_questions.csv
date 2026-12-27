@@ -1,0 +1,7 @@
+sample,method,baseline,k,n_users,hits_method,hits_baseline,only_method,only_baseline,hr_diff,ci_low,ci_high,p_value
+fresh,popular_in_answers,popular_overall,10,27920,366,302,275,211,0.002292,0.000745,0.00384,0.004219
+fresh,popular_in_style,popular_overall,10,27920,310,302,40,32,0.000287,-0.000309,0.000882,0.409579
+fresh,onboarding,popular_overall,10,27920,78,302,71,295,-0.008023,-0.009363,-0.006683,0.0
+evaluated,popular_in_answers,popular_overall,10,10000,135,115,100,80,0.002,-0.000629,0.004629,0.156531
+evaluated,popular_in_style,popular_overall,10,10000,116,115,21,20,0.0001,-0.001155,0.001355,1.0
+evaluated,onboarding,popular_overall,10,10000,26,115,23,112,-0.0089,-0.011171,-0.006629,0.0

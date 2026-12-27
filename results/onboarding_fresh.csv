@@ -1,0 +1,7 @@
+method,n_users,hr_at_k,type_match,grape_match,k,distinct_wines,tail_share
+onboarding,27920,0.0028,0.7353,0.2771,10,3602,0.4876
+random,27920,0.0001,0.4729,0.0794,10,94387,0.7977
+popular_overall,27920,0.0108,0.679,0.1536,10,10,0.0
+popular_in_style,27920,0.0111,0.7378,0.1679,10,61,0.0
+popular_in_answers,27920,0.0131,0.7378,0.2933,10,2629,0.0281
+mix,27920,0.0132,0.7378,0.2784,10,2744,0.0291

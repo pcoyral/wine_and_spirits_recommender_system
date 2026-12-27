@@ -37,8 +37,8 @@ is not that the old models improved. It is one new model, a better measuring
 scale, and explanations for results that had none.
 
 **1. A new model.** The four earlier models are unchanged; the hybrid is new
-(`results/before_after/xwines.csv`). Its accuracy gain is small and untested;
-its gain in coverage is the clear one (section 6).
+(`results/before_after/xwines.csv`). Its accuracy gain is small but
+significant on fresh users; its gain in coverage is the large one (section 6).
 
 | X-Wines, top 10 | HR@10: 30 Nov | HR@10: now | Coverage: 30 Nov | Coverage: now | Long-tail share: 30 Nov | Long-tail share: now |
 |---|---|---|---|---|---|---|
@@ -299,13 +299,31 @@ The table supports it, with two corrections:
 - **The hybrid is the trade-off** (weight 0.7 PureSVD / 0.3 content, chosen
   on 2,000 validation users, `results/xwines_cf/hybrid_weight.csv`): it is
   the most accurate (2.41%) while reaching 10.29% of the catalogue. Its lead
-  over PureSVD is small, 241 hits against 227 in 10,000 users, and has not
-  been tested for significance; the gain in coverage is the clear result.
+  over PureSVD is small but significant at top 10 (test below); the gain in
+  coverage is the large one.
 - Correction 1: on diversity, **item-kNN** leads, not content (coverage
   24.69%, long-tail share 89.39%), at low accuracy (0.72%).
 - Correction 2: the hybrid finds **no** cold wine in its top 10. Content is
   the only model that found one (one hit in 320), so for the true cold start
   it is the only option here, not yet a proven one.
+
+**Is the hybrid really more accurate than PureSVD?** Both models ranked wines
+for the same users, so an exact McNemar test compares only the users where
+exactly one of them finds the wine. The deciding sample, fixed with the reading
+rule before the run (`DECISIONS.md`, 27 Dec), is 26,379 fresh users: used
+neither in the first evaluation of the hybrid nor to choose its weight
+(`results/xwines_cf/hybrid_vs_pure_svd.csv`):
+
+| Sample | Top | Hybrid hits | PureSVD hits | Difference in HR (95% interval) | p |
+|---|---|---|---|---|---|
+| **26,379 fresh users** | 10 | 632 | 577 | +0.21 points (+0.05 to +0.37) | 0.013 |
+| **26,379 fresh users** | 5 | 365 | 346 | +0.07 points (−0.04 to +0.19) | 0.250 |
+| First 10,000 users | 10 | 241 | 227 | +0.14 points (−0.12 to +0.40) | 0.330 |
+| First 10,000 users | 5 | 141 | 129 | +0.12 points (−0.07 to +0.31) | 0.246 |
+
+At top 10 the hybrid is more accurate, by a small margin (2.40% against
+2.19%). At top 5 no difference is shown, and the first 10,000 users alone
+are too few to show a gap of this size.
 
 ![HR by item group](img/fig_hr_by_item_group.png)
 

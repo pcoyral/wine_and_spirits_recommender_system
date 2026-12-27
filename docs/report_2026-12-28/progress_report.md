@@ -5,8 +5,8 @@
 At the last meeting you asked me to close this chapter before adding
 features: fix the judge's rubric, report distributions, build one metrics
 table, introduce the two datasets, explain the results before claiming them,
-and test a cold-start questionnaire. All of it is done. Every number below
-is copied from the results file named next to it; every file is regenerated
+and test a cold-start questionnaire. All of it is done; the next section shows
+what changed since then. Every number below is copied from the results file named next to it; every file is regenerated
 by one command.
 
 | You asked for | Status | Where |
@@ -25,6 +25,71 @@ Two points in the meeting summary did not match the data and are corrected
 here: Wine Enthusiast has **one review per wine** (19 named critics in all), not one per
 critic; and "very few items have 0 likes" holds for the held-out wines, not
 for the catalogue (section 4).
+
+---
+
+## Before and after: 30 November against today
+
+**The results you saw on 30 November have not moved.** All 42,937 values in
+the 61 results files of that day are identical today
+(`results/before_after/unchanged.csv`, `make before-after`). So the difference
+is not that the old models improved. It is one new model, a better measuring
+scale, and explanations for results that had none.
+
+**1. A new model.** The four earlier models are unchanged; the hybrid is new
+(`results/before_after/xwines.csv`). Its accuracy gain is small and untested;
+its gain in coverage is the clear one (section 6).
+
+| X-Wines, top 10 | HR@10: 30 Nov | HR@10: now | Coverage: 30 Nov | Coverage: now | Long-tail share: 30 Nov | Long-tail share: now |
+|---|---|---|---|---|---|---|
+| Popularity | 1.18% | 1.18% | 0.02% | 0.02% | 0.00% | 0.00% |
+| Item-kNN | 0.72% | 0.72% | 24.69% | 24.69% | 89.39% | 89.39% |
+| PureSVD | 2.27% | 2.27% | 0.66% | 0.66% | 0.21% | 0.21% |
+| Content (attributes) | 0.75% | 0.75% | 18.37% | 18.37% | 33.91% | 33.91% |
+| **Hybrid (new)** | not built | 2.41% | not built | 10.29% | not built | 5.98% |
+| *Hybrid minus PureSVD (best on 30 Nov)* |  | +0.14 points |  | +9.63 points |  | +5.77 points |
+
+**2. A new scale for the judge** (`results/before_after/judge.csv`). These are
+the same lists scored twice, so a higher mean is **not** a better
+recommendation: the ruler changed, not the wines. What can be compared is the
+order of the models (sections 1 and 1b).
+
+| Judge, same 900 lists | Mean: v1 (30 Nov) | Mean: v2 (now) | 5s: v1 | 5s: v2 | 1s: v1 | 1s: v2 | Rank: v1 → v2 |
+|---|---|---|---|---|---|---|---|
+| bge-small | 2.72 | 3.83 | 2.67% | 32.67% | 10.67% | 0.67% | 1 → 1 |
+| Sentence-BERT | 2.42 | 3.49 | 1.33% | 22.67% | 17.33% | 3.33% | 2 → 2 |
+| Attribute | 1.78 | 3.25 | 2.67% | 32.67% | 50.00% | 10.00% | 4 → 3 |
+| TF-IDF | 1.84 | 2.57 | 0.67% | 7.33% | 38.67% | 20.00% | 3 → 4 |
+| Random | 1.24 | 1.73 | 0.00% | 2.67% | 79.33% | 53.33% | 5 → 5 |
+| Popularity | 1.07 | 1.55 | 0.00% | 0.67% | 94.00% | 67.33% | 6 → 6 |
+| All models | 1.85 | 2.73 | 1.22% | 16.44% | 48.33% | 25.78% |  |
+
+**3. The same accuracy, now explained.** On 30 November each model had one
+figure. Split by how many words the request shares with the note it was written
+from, that figure tells a different story (`results/diagnosis/overlap_hr.csv`,
+section 5):
+
+| HR@10, 200 test requests | 30 Nov: one figure | Now: many shared words | some | few |
+|---|---|---|---|---|
+| TF-IDF | 21.00% | 49.25% | 13.64% | 0.00% |
+| Gemini | 16.00% | 23.88% | 16.67% | 7.46% |
+| bge-small | 13.00% | 20.90% | 18.18% | 0.00% |
+| Sentence-BERT | 3.00% | 4.48% | 4.55% | 0.00% |
+
+**4. What I can claim.**
+
+| Topic | What I said on 30 November | What I can say now |
+|---|---|---|
+| TF-IDF | It is the most accurate on the exact-wine test, with a caveat about shared words | Shared words are the main cause: 49.25% with many, 0.00% with few |
+| PureSVD | It has the best accuracy, because most held-out wines are popular | Corrected: only 1,900 of the 10,000 held-out wines have 100+ likes. PureSVD wins because it recommends popular wines (72.4% come from the 100 most liked) |
+| Content and cold wines | Only content ever finds a wine nobody has liked | Still true, but it rests on 1 hit in 320 users, so it shows that it is possible, not that it works well |
+| The LLM judge | bge-small leads; the scores look strict | bge-small still leads under a rubric that uses the whole scale; Attribute and TF-IDF swap places |
+| New users | A proposal for onboarding questions | Tested on 10,000 simulated users: the content profile finds fewer exact wines than popular wines do (0.26% against 1.35%) but shows far more long-tail wines (48.7% against 2.8%) |
+
+**Planned on 30 November and still open:** my own hand labels, the choice of
+engine and explanation prompt for the app, group mode, and the thesis chapters.
+Your requests came first. The app itself has not changed since then: the
+hybrid and the questionnaire are experiments, not app features yet.
 
 ---
 
@@ -101,7 +166,7 @@ What changes and what does not:
 - **Price fit for Attribute is two-sided:** almost all its scored sets get
   either 1 or 5. The breakdown below explains why.
 - Gemini embeddings are not among the six models in this study, so the
-  same-provider bias the tutor asked about does not apply to this table.
+  same-provider bias you asked about does not apply to this table.
 
 ### Why Attribute's price fit is 1 or 5
 
@@ -333,7 +398,12 @@ free quota, or a paid key. **Decision for 14 January:** keep the
       leads the hard tier; bge-small comes next and runs locally.
     - Attribute's price filter (section 1b): should it read amounts in words,
       and what price should "cheap" mean? This would change its results.
+    - The explanation prompt, open since 30 November: v2 is much better grounded
+      (74.0% fully grounded against 42.0% by the second LLM's labels,
+      `results/faithfulness_v1_vs_v2.csv`) but missed my pre-set switch rule by one quote.
     - Onboarding (section 7): favour exact hits or the long tail for new users?
+      One option is to ask them, with the "discover or play safe" question from
+      my November proposal.
     - Price scores on requests with no budget (section 1b): report them as a
       limitation of the judge, or remove them with a fixed rule?
 2. Before 14 January: my hand labels of the judge and faithfulness checks.

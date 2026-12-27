@@ -860,3 +860,10 @@ Corrections to the meeting summary, checked against the data:
   coverage has a price. Otherwise: no difference shown, which is not proof
   that they are equal; the 95% interval says how large a gap is still
   possible. In every case the coverage gain is a separate result.
+- **Outcome** (27 Dec 2026, GitHub run 52077852731,
+  `results/xwines_cf/hybrid_vs_pure_svd.csv`): on the fresh users p < 0.05 and
+  the hybrid is ahead, so by the rule above it **is more accurate than PureSVD
+  at top 10**. The gain is small (`hr_diff`, with its interval). At top 5 no
+  difference is shown, and on the 10,000 evaluated users alone none is shown
+  either: that sample is too small for a gap of this size. All earlier results
+  came out identical in this run.

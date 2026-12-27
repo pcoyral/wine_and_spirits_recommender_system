@@ -42,7 +42,7 @@ These are the places where a natural sentence says more than the data.
 | Tempting | Say instead | Why |
 |---|---|---|
 | "Content solves the cold start" | "Content is the only model here that *can* recommend a never-liked wine" | Its result on that group is a single hit: `hr` × `n_users` in `by_item_group.csv`, k = 10 |
-| "The hybrid is more accurate than PureSVD" | "It is at least as accurate in this sample, and much broader" | A few hits apart (`summary.csv`), with no significance test |
+| "The hybrid is much more accurate than PureSVD" | "It is slightly more accurate at top 10, and much broader" | Significant on fresh users but small; nothing shown at top 5 (`hybrid_vs_pure_svd.csv`) |
 | "Collaborative filtering has popularity bias" | "PureSVD does; item-kNN does not" | `avg_likes_recommended`, `pct_from_top100` |
 | "Onboarding predicts what people like" | "It beats a random start, but not popular wines matching the same answers" | `onboarding_comparison.csv`; see section 5 |
 | "TF-IDF understands wine requests best" | "TF-IDF matches words best on this test" | `overlap_hr.csv` |
@@ -68,6 +68,13 @@ smaller weight, meaning more content (`hybrid_weight.csv`).
 **Weak spot to know:** the top weights are almost level in that file, pure
 PureSVD included. So the validation supports "some content does not hurt",
 not "this exact weight is right". The clear gain is coverage.
+
+**Is it really more accurate?** Yes at top 10, by a little
+(`hybrid_vs_pure_svd.csv`). Both models rank for the same users, so an exact
+McNemar test looks only at users where exactly one of them hits. It was decided
+on fresh users, seen neither in the first evaluation nor in choosing w, with
+the reading rule written down before the run. At top 5 no difference is shown,
+nor on the first 10,000 users alone, a sample too small for so small a gap.
 
 **Popularity bias.** Three checks, all in `results/xwines_cf/`: the average
 likes of recommended wines, the share taken from the 100 most-liked, and the
@@ -261,7 +268,8 @@ results are committed.
    never-liked wines, and an onboarding profile that popularity
    beats on hits; mixing the two did not fix it.
 5. *"What would you do with more time?"* → Real users for the onboarding, a
-   weight chosen for hits and long tail together, and a significance test for hybrid vs PureSVD.
+   weight chosen for hits and long tail together, and a repeat of the hybrid
+   test with another sample of users.
 
 ## 9. To update before the defence
 

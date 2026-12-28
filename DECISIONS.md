@@ -868,10 +868,10 @@ Corrections to the meeting summary, checked against the data:
   either: that sample is too small for a gap of this size. All earlier results
   came out identical in this run.
 
-## 2026-12-28 — Do the onboarding questions beat plain popularity?
+## 2026-12-27 — Do the onboarding questions beat plain popularity?
 
 - **Request** (student, "test whether the questionnaire beats plain
-  popularity"): the gap left open in the report of 28 Dec.
+  popularity"): the gap left open in the report dated 28 Dec.
 - **Design.** The ranking stays the same (most-liked wines first) and only the
   questions change: none (`popular_overall`), style (`popular_in_style`), all
   answers (`popular_in_answers`). The difference is then what the questions

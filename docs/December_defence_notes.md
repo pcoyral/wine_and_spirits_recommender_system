@@ -14,7 +14,7 @@ Files behind this note:
 | One metrics table | `src/sensoryrec/metrics_table.py`, `metrics.py` | `results/metrics_table.csv`, `.tex`, `.html` |
 | Why TF-IDF beats the embeddings | `src/sensoryrec/embedding_diagnosis.py` | `results/diagnosis/` |
 | Difficulty tiers | `src/sensoryrec/tiers.py` | `data/queries/query_set_v1.csv`, `results/tiers.csv` |
-| Onboarding questionnaire | `src/sensoryrec/onboarding.py` | `results/onboarding.csv`, `onboarding_large.csv`, `onboarding_comparison.csv` |
+| Onboarding questionnaire | `src/sensoryrec/onboarding.py` | `results/onboarding.csv`, `onboarding_large.csv`, `onboarding_comparison.csv`, `onboarding_questions.csv` |
 | Judge, rubric v2 | `src/sensoryrec/judge_v2.py`, `docs/rubric_changelog.md` | `results/judge/calibration/`, `results/judge/v2/` |
 | Hand labels | `src/sensoryrec/hand_labels.py` | not scored yet |
 
@@ -202,7 +202,15 @@ because choosing w by hits favours popular wines.
   `onboarding_weight.csv`). Which point to pick is a goal, not a statistic.
 - *"'No clear gain' means they are equal?"* → No. It means this test could not
   tell them apart.
-- *"Do the questions beat plain popularity?"* → Not tested; do not claim it.
+- *"Do the questions beat plain popularity?"* → Yes, slightly,
+  if the answers are used to filter popular wines. Same ranking, only the
+  questions change, on users outside the first evaluation, rule written first
+  (`onboarding_questions.csv`, `fresh` rows). Style alone shows no difference:
+  the grape or region does the work. My content profile is still **below**
+  plain popularity on hits, so never say "my questionnaire model beats
+  popularity".
+- *"Is that gain useful?"* → It is small, and on the first 10,000 users alone it
+  is not significant. The long tail also stays almost hidden.
 
 **Limits:** type match is almost built in (someone who answers "red" gets red
 wines), and simulated answers are not real people's answers.

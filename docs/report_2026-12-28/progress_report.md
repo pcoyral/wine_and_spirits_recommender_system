@@ -17,7 +17,7 @@ by one command.
 | 4. Intro to the two datasets | Done, with the likes distribution | `docs/datasets.md` |
 | 5. Explain before claiming | Done: popularity-bias check; why TF-IDF beats the embeddings | `results/xwines_cf/`, `results/diagnosis/` |
 | 6. Storyline: SVD / content / hybrid | Hybrid added; the storyline holds with two corrections | section 6 |
-| 7. Cold start: onboarding questionnaire | Done, on 10,000 simulated users: beats a random start, not popular wines; mixing the two shows no clear gain | section 7, `results/onboarding_large.csv` |
+| 7. Cold start: onboarding questionnaire | Done, on 10,000 simulated users: the answers help slightly when used to filter popular wines; the content profile beats random, not popularity; the mix shows no clear gain | section 7, `results/onboarding_large.csv`, `onboarding_questions.csv` |
 | 8. Query difficulty tiers | Done: 300 template queries, lower and upper bound | `results/tiers.csv` |
 | 9. Gemini budget | Free tier was enough for everything so far | section 9 |
 
@@ -84,7 +84,7 @@ section 5):
 | PureSVD | It has the best accuracy, because most held-out wines are popular | Corrected: only 1,900 of the 10,000 held-out wines have 100+ likes. PureSVD wins because it recommends popular wines (72.4% come from the 100 most liked) |
 | Content and cold wines | Only content ever finds a wine nobody has liked | Still true, but it rests on 1 hit in 320 users, so it shows that it is possible, not that it works well |
 | The LLM judge | bge-small leads; the scores look strict | bge-small still leads under a rubric that uses the whole scale; Attribute and TF-IDF swap places |
-| New users | A proposal for onboarding questions | Tested on 10,000 simulated users: the content profile finds fewer exact wines than popular wines do (0.26% against 1.35%) but shows far more long-tail wines (48.7% against 2.8%) |
+| New users | A proposal for onboarding questions | Tested on 10,000 simulated users: the content profile finds fewer exact wines than popular wines do (0.26% against 1.35%) but shows far more long-tail wines (48.7% against 2.8%). The questions themselves help a little: 1.31% against 1.08% for plain popularity, on 27,920 other users |
 
 **Planned on 30 November and still open:** my own hand labels, the choice of
 engine and explanation prompt for the app, group mode, and the thesis chapters.
@@ -369,9 +369,27 @@ not reconcile them. By the letter of the rule the mix is preferred, because it
 shows slightly more different and long-tail wines, but that gain is too small
 to matter.
 
+**Do the questions help at all?** To isolate them, the ranking stays the same
+(most-liked wines first) and only the answers used change. The test uses
+27,920 other users, with the reading rule fixed before the run
+(`DECISIONS.md`, 27 Dec; `results/onboarding_questions.csv`):
+
+| Top 10, 27,920 users | Exact wine found | Points against no questions (95% interval) | p |
+|---|---|---|---|
+| Most popular of all, no questions | 302 (1.08%) | – | – |
+| Most popular, chosen style | 310 (1.11%) | +0.03 (−0.03 to +0.09) | 0.410 |
+| **Most popular, matching all answers** | 366 (1.31%) | +0.23 (+0.07 to +0.38) | 0.004 |
+| Onboarding (content profile) | 78 (0.28%) | −0.80 (−0.94 to −0.67) | < 0.001 |
+
+The answers help, but only a little: about one extra hit for every 440
+users. Style alone shows no difference, so the gain comes from the grape or
+region. The list also stops being the same 10 wines for everyone (2,629
+different wines across users), but only 2.8% of it is long tail. On
+the first 10,000 users alone the gap points the same way without being
+significant (135 hits against 115, p = 0.16).
+
 Limits: the type match is partly built in, since a user who answers "red" is
-shown red wines; the answers are simulated, not given by real people; and
-whether the questions beat plain popularity was not tested.
+shown red wines; and the answers are simulated, not given by real people.
 
 ## 8. Query difficulty tiers
 

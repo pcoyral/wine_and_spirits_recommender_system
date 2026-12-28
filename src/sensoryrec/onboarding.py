@@ -49,7 +49,7 @@ users of the CF experiment, because with 50 users one hit moves HR by 2 points.
 -> results/onboarding_questions.csv: do the questions help? The ranking is always
    popularity and only the questions change (none, style, all answers), so
    the gap is what the questions add; exact McNemar test on fresh users
-   (DECISIONS.md, 28 Dec 2026). results/onboarding_fresh.csv: their summary
+   (DECISIONS.md, 27 Dec 2026). results/onboarding_fresh.csv: their summary
 -> results/onboarding_weight.csv: HR, distinct wines and tail share of every
    weight on the validation users
 """
